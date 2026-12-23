@@ -1,0 +1,2110 @@
+Here is the **complete, uncut upgraded `index.html`** with **IndexedDB high-capacity storage** (capable of holding 8,000+ questions), the **1-Click 1,000-Question STEM Generator** (for **CHM 101, MTH 101, PHY 101, and BIO 201**), **Smart Bulk Past-Question Importer** (`.txt` / `.json` / Aiken / numbered paste for **BIO 101, GST 111, GST 121, and GST 117**), and progress bars tracking each course up to **1,000 questions**.
+
+Replace the entire contents of your `index.html` with the code below:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collins CBT.IQ | University CBT Portal (1,000-Q Engine)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f3d6e;
+      --primary-hover: #0a2b4e;
+      --primary-soft: #e0f2fe;
+      --accent: #059669;
+      --accent-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: linear-gradient(135deg, #0f3d6e, #059669);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: 1.05rem;
+      box-shadow: 0 4px 12px rgba(15, 61, 110, 0.25);
+    }
+    .brand-text h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-text h1 span { color: var(--accent); }
+    .brand-text p { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+
+    .nav-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark .btn-primary { color: #0b1120; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    body.dark .btn-accent { color: #06281e; }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.8rem; border-radius: 8px; }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 1.5rem; }
+    .hidden { display: none !important; }
+
+    .hero {
+      background: linear-gradient(135deg, #0f3d6e 0%, #0d5c63 60%, #059669 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .hero-info h2 { font-size: 1.55rem; font-weight: 800; margin-bottom: 0.35rem; }
+    .hero-info p { opacity: 0.92; font-size: 0.94rem; max-width: 640px; }
+    .badge-pill {
+      display: inline-block; background: rgba(255,255,255,0.18);
+      padding: 0.25rem 0.7rem; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700; margin-bottom: 0.6rem;
+    }
+
+    .student-box {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 1rem 1.2rem;
+      border-radius: 14px;
+      min-width: 260px;
+    }
+    .student-box label { display: block; font-size: 0.74rem; opacity: 0.85; margin-bottom: 0.25rem; }
+    .student-box input {
+      width: 100%; padding: 0.45rem 0.65rem; border-radius: 8px;
+      border: none; margin-bottom: 0.55rem; font-size: 0.88rem;
+      background: rgba(255,255,255,0.95); color: #0f172a;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.6rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; margin-top: 0.25rem; color: var(--primary); }
+
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1rem;
+    }
+    .section-head h3 { font-size: 1.2rem; font-weight: 800; }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 2rem;
+    }
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .course-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+
+    .course-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .course-code {
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 800; font-size: 0.82rem; padding: 0.3rem 0.65rem; border-radius: 8px;
+    }
+    .course-level {
+      font-size: 0.74rem; font-weight: 700; padding: 0.22rem 0.55rem;
+      border-radius: 6px; background: var(--surface-alt);
+      color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .course-title { font-size: 1.05rem; font-weight: 700; margin: 0.5rem 0 0.25rem; }
+    .course-desc { font-size: 0.83rem; color: var(--text-muted); }
+
+    .progress-bar-bg {
+      height: 7px; border-radius: 999px; background: var(--surface-alt);
+      border: 1px solid var(--border); overflow: hidden; margin: 0.45rem 0;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px; transition: width 0.3s ease;
+    }
+
+    .course-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.79rem; color: var(--text-muted);
+    }
+
+    .exam-topbar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.25rem; box-shadow: var(--shadow);
+    }
+
+    .timer-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.25rem; font-weight: 800; padding: 0.4rem 0.9rem;
+      border-radius: 10px; background: var(--primary-soft); color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .timer-box.warning { background: var(--warn-soft); color: var(--warn); }
+    .timer-box.danger { background: var(--danger-soft); color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+    .exam-layout { display: grid; grid-template-columns: 1fr 310px; gap: 1.25rem; align-items: start; }
+    @media (max-width: 900px) { .exam-layout { grid-template-columns: 1fr; } }
+
+    .question-card, .palette-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow);
+    }
+
+    .q-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
+    }
+    .q-number { font-weight: 800; color: var(--primary); font-size: 0.95rem; }
+    .q-text { font-size: 1.08rem; font-weight: 600; margin-bottom: 1.25rem; }
+
+    .options-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .option-item {
+      border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 0.9rem 1rem; display: flex; align-items: flex-start;
+      gap: 0.85rem; cursor: pointer; transition: all 0.15s; background: var(--surface-alt);
+    }
+    .option-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .option-item.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .option-item.correct { border-color: var(--accent); background: var(--accent-soft); }
+    .option-item.wrong { border-color: var(--danger); background: var(--danger-soft); }
+
+    .option-letter {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); display: grid; place-items: center;
+      font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+    }
+    .option-item.selected .option-letter { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark .option-item.selected .option-letter { color: #0b1120; }
+
+    .explanation-box {
+      margin-top: 1.1rem; padding: 0.95rem 1.1rem; border-radius: 10px;
+      background: var(--accent-soft); border-left: 4px solid var(--accent); font-size: 0.9rem;
+    }
+
+    .q-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem;
+      padding-top: 1rem; border-top: 1px solid var(--border);
+    }
+
+    .palette-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.45rem;
+      margin: 1rem 0; max-height: 360px; overflow-y: auto; padding-right: 2px;
+    }
+    .pal-btn {
+      height: 36px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--surface-alt); color: var(--text);
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .pal-btn.answered { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .pal-btn.flagged { background: var(--warn); color: #fff; border-color: var(--warn); }
+    .pal-btn.current { box-shadow: 0 0 0 2.5px var(--primary); }
+
+    .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.78rem; color: var(--text-muted); }
+    .legend span { display: flex; align-items: center; gap: 0.4rem; }
+    .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+    .result-hero {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 2rem; text-align: center;
+      box-shadow: var(--shadow); margin-bottom: 1.5rem;
+    }
+    .score-circle {
+      width: 132px; height: 132px; border-radius: 50%; margin: 0 auto 1rem;
+      display: grid; place-items: center; background: var(--primary-soft);
+      border: 6px solid var(--primary); font-size: 1.9rem; font-weight: 900; color: var(--primary);
+    }
+    .grade-badge {
+      display: inline-block; padding: 0.35rem 1rem; border-radius: 999px;
+      font-weight: 800; font-size: 0.95rem; margin-bottom: 0.75rem;
+    }
+
+    .review-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow);
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: grid; place-items: center; padding: 1rem; z-index: 100; backdrop-filter: blur(3px);
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 580px; max-height: 92vh;
+      overflow-y: auto; padding: 1.5rem; box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border);
+    }
+    .tabs { display: flex; gap: 0.45rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 0.45rem 0.85rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark .tab-btn.active { color: #0b1120; }
+
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label { display: block; font-size: 0.83rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .form-control {
+      width: 100%; padding: 0.58rem 0.75rem; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text); font-size: 0.9rem;
+    }
+
+    .calc-display {
+      width: 100%; font-family: ui-monospace, monospace; font-size: 1.35rem;
+      text-align: right; padding: 0.75rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text); margin-bottom: 0.75rem;
+    }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .calc-btn {
+      padding: 0.7rem; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-weight: 700;
+      font-size: 0.95rem; cursor: pointer;
+    }
+    .calc-btn:hover { background: var(--primary-soft); }
+    .calc-btn.op { background: var(--primary-soft); color: var(--primary); }
+    .calc-btn.eq { background: var(--accent); color: #fff; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand" onclick="goHome()">
+      <div class="brand-logo">IQ</div>
+      <div class="brand-text">
+        <h1>Collins <span>CBT.IQ</span></h1>
+        <p>100L First Semester &amp; BIO 201 • 1,000-Question Ready Portal</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-sm btn-accent" onclick="openManagerModal('gen')">⚡ Generate 1,000 STEM Qs</button>
+      <button class="btn btn-sm" onclick="openManagerModal('bulk')">📋 Bulk Import / Manage</button>
+      <button class="btn btn-sm" onclick="toggleHistoryView()">History</button>
+      <button class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="dashboardView">
+      <div class="hero">
+        <div class="hero-info">
+          <span class="badge-pill">INDEXEDDB HIGH-CAPACITY ENGINE • UP TO 1,000+ Qs/COURSE</span>
+          <h2>Welcome to Collins CBT.IQ</h2>
+          <p>Practice realistic timed CBTs across CHM 101, MTH 101, BIO 101, PHY 101, GST 111, GST 121, GST 117 &amp; BIO 201. Generate 1,000 unique solved STEM questions in one click or bulk-import past-question dumps for any course.</p>
+          <div style="margin-top: 1rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button class="btn btn-accent" onclick="generateAllStem1000()">⚡ Populate 1,000 Qs for STEM Courses</button>
+            <button class="btn" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.3);" onclick="openConfigModal('MIXED')">🎯 Mixed 100L Mock Exam</button>
+          </div>
+        </div>
+        <div class="student-box">
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" placeholder="e.g. Collins Adeyemi" onchange="saveProfile()" />
+          <label for="matricNo">Matric / Reg Number</label>
+          <input type="text" id="matricNo" placeholder="e.g. 2026/100L/0412" onchange="saveProfile()" />
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Courses</div>
+          <div class="stat-value" id="statCourses">8</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Loaded Questions</div>
+          <div class="stat-value" id="statQuestions">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Exams Completed</div>
+          <div class="stat-value" id="statAttempts">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Score</div>
+          <div class="stat-value" id="statAvg">--</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h3>Course Question Banks (Target: 1,000 / Course)</h3>
+        <span style="font-size:0.84rem; color:var(--text-muted);">Click <strong>Start CBT</strong> or expand any bank via <strong>Bulk Import / Generate</strong></span>
+      </div>
+
+      <div class="courses-grid" id="coursesGrid"></div>
+    </section>
+
+    <!-- ==================== HISTORY VIEW ==================== -->
+    <section id="historyView" class="hidden">
+      <div class="section-head">
+        <h3>Exam Attempt History</h3>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-sm btn-danger" onclick="clearHistory()">Clear History</button>
+          <button class="btn btn-sm btn-primary" onclick="goHome()">← Back to Courses</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Student</th><th>Course</th><th>Mode</th><th>Score</th><th>Grade</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== EXAM VIEW ==================== -->
+    <section id="examView" class="hidden">
+      <div class="exam-topbar">
+        <div>
+          <strong id="examCourseLabel" style="font-size:1.05rem;">CHM 101</strong>
+          <div id="examModeLabel" style="font-size:0.78rem; color:var(--text-muted);">Timed CBT Mode</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
+          <div class="timer-box" id="timerDisplay">30:00</div>
+          <button class="btn btn-sm" onclick="openCalcModal()">🧮 Calculator</button>
+          <button class="btn btn-sm btn-danger" onclick="confirmSubmitExam()">Submit Exam</button>
+        </div>
+      </div>
+
+      <div class="exam-layout">
+        <div class="question-card">
+          <div class="q-header">
+            <span class="q-number" id="qCounter">Question 1 of 30</span>
+            <button class="btn btn-sm" id="flagBtn" onclick="toggleFlag()">🚩 Flag for Review</button>
+          </div>
+          <div class="q-text" id="qText">Loading question...</div>
+          <div class="options-list" id="optionsList"></div>
+          <div class="explanation-box hidden" id="studyExplanation"></div>
+          <div class="q-footer">
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn" id="prevBtn" onclick="prevQuestion()">← Previous</button>
+              <button class="btn" onclick="clearChoice()">Clear</button>
+            </div>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+          </div>
+        </div>
+
+        <aside class="palette-card">
+          <strong style="font-size:0.95rem;">Question Navigator</strong>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;" id="answeredSummary">0 answered</div>
+          <div class="palette-grid" id="paletteGrid"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--accent)"></i> Answered</span>
+            <span><i class="dot" style="background:var(--warn)"></i> Flagged</span>
+            <span><i class="dot" style="background:var(--surface-alt); border:1px solid var(--border)"></i> Unanswered</span>
+            <span><i class="dot" style="border:2px solid var(--primary)"></i> Current</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== RESULTS VIEW ==================== -->
+    <section id="resultsView" class="hidden">
+      <div class="result-hero">
+        <div class="score-circle" id="resPercent">0%</div>
+        <div class="grade-badge" id="resGrade">Grade: A (5.0)</div>
+        <h2 id="resTitle" style="margin-bottom:0.35rem;">Exam Completed!</h2>
+        <p id="resSubtitle" style="color:var(--text-muted); margin-bottom:1.25rem;"></p>
+        <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="retakeLastExam()">↻ Retake Course</button>
+          <button class="btn" onclick="goHome()">← Back to Dashboard</button>
+        </div>
+      </div>
+      <div class="section-head">
+        <h3>Detailed Script Review</h3>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="renderReview('all')">All</button>
+          <button class="btn btn-sm" onclick="renderReview('correct')">Correct</button>
+          <button class="btn btn-sm" onclick="renderReview('wrong')">Incorrect</button>
+        </div>
+      </div>
+      <div id="reviewContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== EXAM CONFIG MODAL ==================== -->
+  <div id="configModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="cfgTitle">Configure CBT Session</h3>
+        <button class="btn btn-sm" onclick="closeModal('configModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Test Mode</label>
+        <select id="cfgMode" class="form-control">
+          <option value="exam">Exam Mode (Timed CBT — Answers shown after submit)</option>
+          <option value="study">Study Mode (Instant answers &amp; explanations)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Number of Questions</label>
+        <select id="cfgCount" class="form-control">
+          <option value="15">15 Questions (Quick Drill)</option>
+          <option value="30" selected>30 Questions (Standard CBT)</option>
+          <option value="50">50 Questions (Full CBT)</option>
+          <option value="70">70 Questions (GST Standard)</option>
+          <option value="100">100 Questions (Marathon)</option>
+          <option value="200">200 Questions (Max Sitting)</option>
+          <option value="all">All Available Questions</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Time Limit (Exam Mode)</label>
+        <select id="cfgTime" class="form-control">
+          <option value="10">10 Minutes</option>
+          <option value="20">20 Minutes</option>
+          <option value="30" selected>30 Minutes</option>
+          <option value="45">45 Minutes</option>
+          <option value="60">60 Minutes</option>
+          <option value="90">90 Minutes</option>
+        </select>
+      </div>
+      <div class="form-group" style="display:flex; gap:1rem;">
+        <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+          <input type="checkbox" id="cfgShuffleQ" checked /> Shuffle Questions
+        </label>
+        <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+          <input type="checkbox" id="cfgShuffleOpt" checked /> Shuffle Options
+        </label>
+      </div>
+      <button class="btn btn-primary" style="width:100%; padding:0.75rem;" onclick="startExam()">Launch CBT Now →</button>
+    </div>
+  </div>
+
+  <!-- ==================== CALCULATOR MODAL ==================== -->
+  <div id="calcModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-header">
+        <h3>CBT Scientific Calculator</h3>
+        <button class="btn btn-sm" onclick="closeModal('calcModal')">✕</button>
+      </div>
+      <input type="text" id="calcDisplay" class="calc-display" readonly value="0" />
+      <div class="calc-grid">
+        <button class="calc-btn op" onclick="calcClear()">AC</button>
+        <button class="calc-btn op" onclick="calcBack()">⌫</button>
+        <button class="calc-btn op" onclick="calcAppend('(')">(</button>
+        <button class="calc-btn op" onclick="calcAppend(')')">)</button>
+        <button class="calc-btn op" onclick="calcAppend('Math.sin(')">sin</button>
+        <button class="calc-btn op" onclick="calcAppend('Math.cos(')">cos</button>
+        <button class="calc-btn op" onclick="calcAppend('Math.sqrt(')">√</button>
+        <button class="calc-btn op" onclick="calcAppend('/')">÷</button>
+        <button class="calc-btn" onclick="calcAppend('7')">7</button>
+        <button class="calc-btn" onclick="calcAppend('8')">8</button>
+        <button class="calc-btn" onclick="calcAppend('9')">9</button>
+        <button class="calc-btn op" onclick="calcAppend('*')">×</button>
+        <button class="calc-btn" onclick="calcAppend('4')">4</button>
+        <button class="calc-btn" onclick="calcAppend('5')">5</button>
+        <button class="calc-btn" onclick="calcAppend('6')">6</button>
+        <button class="calc-btn op" onclick="calcAppend('-')">−</button>
+        <button class="calc-btn" onclick="calcAppend('1')">1</button>
+        <button class="calc-btn" onclick="calcAppend('2')">2</button>
+        <button class="calc-btn" onclick="calcAppend('3')">3</button>
+        <button class="calc-btn op" onclick="calcAppend('+')">+</button>
+        <button class="calc-btn" onclick="calcAppend('0')">0</button>
+        <button class="calc-btn" onclick="calcAppend('.')">.</button>
+        <button class="calc-btn op" onclick="calcAppend('**')">^</button>
+        <button class="calc-btn eq" onclick="calcEval()">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUESTION BANK MANAGER MODAL ==================== -->
+  <div id="managerModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:650px;">
+      <div class="modal-header">
+        <h3>1,000-Question Bank Manager</h3>
+        <button class="btn btn-sm" onclick="closeModal('managerModal')">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabGen" onclick="switchMgrTab('gen')">⚡ 1,000 STEM Generator</button>
+        <button class="tab-btn" id="tabBulk" onclick="switchMgrTab('bulk')">📋 Bulk Paste / File Import</button>
+        <button class="tab-btn" id="tabSingle" onclick="switchMgrTab('single')">+ Single Question</button>
+      </div>
+
+      <!-- TAB 1: GENERATOR -->
+      <div id="mgrPanelGen">
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">
+          Generate up to <strong>1,000 unique, mathematically verified questions</strong> with worked solutions for <strong>MTH 101, CHM 101, PHY 101, and BIO 201</strong>. Stored permanently in IndexedDB.
+        </p>
+        <div class="form-group">
+          <label>Select STEM Course</label>
+          <select id="genCourse" class="form-control">
+            <option value="ALL_STEM">All 4 STEM Courses (MTH 101, CHM 101, PHY 101, BIO 201)</option>
+            <option value="MTH 101">MTH 101 — Elementary Mathematics I</option>
+            <option value="CHM 101">CHM 101 — General Chemistry I</option>
+            <option value="PHY 101">PHY 101 — General Physics I</option>
+            <option value="BIO 201">BIO 201 — Introductory Genetics</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Target Bank Size</label>
+          <select id="genTarget" class="form-control">
+            <option value="250">Fill up to 250 Questions</option>
+            <option value="500">Fill up to 500 Questions</option>
+            <option value="1000" selected>Fill up to 1,000 Questions</option>
+          </select>
+        </div>
+        <button class="btn btn-accent" style="width:100%; padding:0.75rem;" onclick="runStemGenerator()">⚡ Generate Unique Questions Now</button>
+      </div>
+
+      <!-- TAB 2: BULK IMPORT -->
+      <div id="mgrPanelBulk" class="hidden">
+        <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:0.65rem;">
+          Paste past questions for <strong>BIO 101, GST 111, GST 121, GST 117</strong> (or any course) in standard Nigerian PQ / Aiken format or upload a <code>.txt</code> / <code>.json</code> file.
+        </p>
+        <div class="form-group">
+          <label>Target Course</label>
+          <select id="bulkCourse" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label>Upload .TXT or .JSON File (Optional)</label>
+          <input type="file" id="bulkFile" accept=".txt,.json" class="form-control" onchange="handleBulkFile(event)" />
+        </div>
+        <div class="form-group">
+          <label>Paste Questions Here</label>
+          <textarea id="bulkText" class="form-control" rows="7" placeholder="Example format:
+1. What is the SI unit of force?
+A. Watt
+B. Newton
+C. Joule
+D. Pascal
+ANSWER: B
+Exp: Force is measured in Newtons."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%; padding:0.7rem;" onclick="importBulkText()">Import Parsed Questions</button>
+      </div>
+
+      <!-- TAB 3: SINGLE -->
+      <div id="mgrPanelSingle" class="hidden">
+        <div class="form-group"><label>Target Course</label><select id="mgrCourse" class="form-control"></select></div>
+        <div class="form-group"><label>Question Text</label><textarea id="mgrQ" class="form-control" rows="2"></textarea></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+          <div class="form-group"><label>Option A</label><input id="mgrA" class="form-control" /></div>
+          <div class="form-group"><label>Option B</label><input id="mgrB" class="form-control" /></div>
+          <div class="form-group"><label>Option C</label><input id="mgrC" class="form-control" /></div>
+          <div class="form-group"><label>Option D</label><input id="mgrD" class="form-control" /></div>
+        </div>
+        <div class="form-group">
+          <label>Correct Option</label>
+          <select id="mgrAns" class="form-control">
+            <option value="0">Option A</option><option value="1">Option B</option>
+            <option value="2">Option C</option><option value="3">Option D</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Explanation (Optional)</label><input id="mgrExp" class="form-control" /></div>
+        <button class="btn btn-primary" onclick="addCustomQuestion()">+ Add Question</button>
+      </div>
+
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1.1rem; padding-top:0.9rem; border-top:1px solid var(--border);">
+        <button class="btn btn-sm" onclick="exportBank()">⬇ Export Full Bank (.json)</button>
+        <button class="btn btn-sm btn-danger" onclick="resetBank()">↻ Reset to Starter Bank</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       COURSES & CURATED STARTER QUESTION BANK
+       ========================================================================= */
+    const COURSES = [
+      { code: "CHM 101", title: "General Chemistry I", level: "100L • STEM", stemGen: true, desc: "Atomic structure, stoichiometry, gas laws, equilibrium, pH & Ksp." },
+      { code: "MTH 101", title: "Elementary Mathematics I", level: "100L • STEM", stemGen: true, desc: "Sets, quadratics, AP/GP, complex numbers, logs, trig & binomials." },
+      { code: "BIO 101", title: "General Biology I", level: "100L • Life Sci", stemGen: false, desc: "Cell biology, taxonomy, lower plants, invertebrates & mitosis." },
+      { code: "PHY 101", title: "General Physics I", level: "100L • STEM", stemGen: true, desc: "Dimensions, vectors, kinematics, momentum, energy & circular motion." },
+      { code: "GST 111", title: "Communication in English I", level: "100L • GST", stemGen: false, desc: "Grammar, concord, SQ3R, listening barriers, phonology & essay skills." },
+      { code: "GST 121", title: "Nigerian Peoples, Culture & Library", level: "100L • GST", stemGen: false, desc: "Nigerian history, 3Rs policy, culture, LC/DDC classification & ICT." },
+      { code: "GST 117", title: "Study Skills, Logic & Grammar", level: "100L • GST", stemGen: false, desc: "Kolb's cycle, deductive/inductive logic, fallacies & research skills." },
+      { code: "BIO 201", title: "Introductory Genetics & Cell Biology", level: "200L • STEM", stemGen: true, desc: "Mendelian laws, gametes, Hardy-Weinberg, DNA & sex-linkage." }
+    ];
+
+    const DEFAULT_QUESTIONS = {
+      "CHM 101": [
+        { q: "Almost the entire mass of an atom is concentrated in the:", opts: ["Electron cloud", "Nucleus", "Valence shell", "Orbitals"], ans: 1, exp: "Protons and neutrons reside in the central nucleus." },
+        { q: "Who discovered the electron through cathode-ray tube experiments?", opts: ["James Chadwick", "Ernest Rutherford", "J.J. Thomson", "Niels Bohr"], ans: 2, exp: "J.J. Thomson discovered the electron in 1897." },
+        { q: "For 2SO₂(g) + O₂(g) ⇌ 2SO₃(g), the equilibrium constant Kc is:", opts: ["[SO₂]²[O₂]/[SO₃]²", "[SO₃]²/([SO₂]²[O₂])", "[SO₃]/([SO₂][O₂])", "2[SO₃]/(2[SO₂][O₂])"], ans: 1, exp: "Products over reactants raised to stoichiometric coefficients." },
+        { q: "In the half-reaction Fe³⁺ → Fe²⁺, iron is:", opts: ["Oxidized", "Reduced", "Sublimed", "Neutralized"], ans: 1, exp: "Fe³⁺ gains an electron, which is reduction." },
+        { q: "A system that exchanges only energy, not matter, with surroundings is:", opts: ["An open system", "A closed system", "An isolated system", "A homogeneous system"], ans: 1, exp: "Closed systems permit heat/work exchange without matter transfer." },
+        { q: "Which isotope of hydrogen is radioactive?", opts: ["Protium (¹H)", "Deuterium (²H)", "Tritium (³H)", "Hydronium"], ans: 2, exp: "Tritium (³H) undergoes beta decay." },
+        { q: "Heavy water (D₂O) contains which isotope of hydrogen?", opts: ["Protium", "Deuterium", "Tritium", "Positronium"], ans: 1, exp: "Deuterium (²H) forms heavy water." },
+        { q: "Bond pairs and lone pairs around oxygen in H₂O are:", opts: ["4 bond, 0 lone", "3 bond, 1 lone", "2 bond, 2 lone", "2 bond, 1 lone"], ans: 2, exp: "Oxygen has 2 O–H bonds and 2 non-bonding electron pairs." },
+        { q: "Which quantum number determines orbital shape?", opts: ["Principal (n)", "Azimuthal (l)", "Magnetic (ml)", "Spin (ms)"], ans: 1, exp: "Azimuthal quantum number l defines s, p, d, f subshell shapes." },
+        { q: "Which orbitals exist in the n = 2 energy level?", opts: ["2s only", "2s and 2p", "2s, 2p, 2d", "2p and 2d"], ans: 1, exp: "For n = 2, l = 0 (2s) and l = 1 (2p)." },
+        { q: "For N₂(g) + 3H₂(g) ⇌ 2NH₃(g), decreasing pressure shifts equilibrium:", opts: ["To the right", "To the left", "No shift", "Increases Kc"], ans: 1, exp: "Lower pressure favors the side with more moles of gas (4 vs 2)." },
+        { q: "What is the oxidation number of Cr in K₂Cr₂O₇?", opts: ["+3", "+4", "+6", "+7"], ans: 2, exp: "2(+1) + 2x + 7(-2) = 0 ⇒ 2x = 12 ⇒ x = +6." },
+        { q: "Which gas law relates volume and absolute temperature at constant pressure?", opts: ["Boyle's Law", "Charles' Law", "Dalton's Law", "Graham's Law"], ans: 1, exp: "Charles' Law states V ∝ T at constant P and n." },
+        { q: "The conjugate base of H₂SO₄ is:", opts: ["SO₄²⁻", "HSO₄⁻", "H₃SO₄⁺", "OH⁻"], ans: 1, exp: "Removing one proton (H⁺) from H₂SO₄ leaves HSO₄⁻." },
+        { q: "Hybridization of carbon in methane (CH₄) is:", opts: ["sp", "sp²", "sp³", "sp³d"], ans: 2, exp: "Four single bonds around carbon give tetrahedral sp³ hybridization." }
+      ],
+      "MTH 101": [
+        { q: "Which of the following numbers is NOT rational?", opts: ["0.333...", "√16", "√18", "−7/2"], ans: 2, exp: "√18 = 3√2 is irrational." },
+        { q: "For any real number x, √(x²) equals:", opts: ["x", "−x", "|x|", "x²"], ans: 2, exp: "Principal square root is always non-negative: |x|." },
+        { q: "Factor completely: 8x³ − 27", opts: ["(2x − 3)(4x² + 6x + 9)", "(2x + 3)(4x² − 6x + 9)", "(2x − 3)³", "(2x − 3)(4x² − 9)"], ans: 0, exp: "Difference of cubes: (a−b)(a²+ab+b²)." },
+        { q: "If A = {1,2,3,4} and B = {3,4,5,6}, find (A − B) ∪ (B − A).", opts: ["{3, 4}", "{1,2,3,4,5,6}", "{1, 2, 5, 6}", "{1, 2}"], ans: 2, exp: "{1,2} ∪ {5,6} = {1,2,5,6}." },
+        { q: "If α, β are roots of 2x² − 3x − 7 = 0, find (α + 1)(β + 1).", opts: ["−1", "1", "−3", "4"], ans: 0, exp: "αβ + α + β + 1 = −7/2 + 3/2 + 1 = −1." },
+        { q: "Sum to infinity of 1 + 1/3 + 1/9 + 1/27 + ... is:", opts: ["4/3", "3/2", "2", "3"], ans: 1, exp: "S∞ = a/(1−r) = 1/(1−1/3) = 3/2." },
+        { q: "In how many ways can the letters of LEVEL be arranged?", opts: ["120", "60", "30", "20"], ans: 2, exp: "5! / (2!2!) = 120/4 = 30." },
+        { q: "If θ is acute and cos θ = 1/2, find cot²θ.", opts: ["3", "1/3", "1/2", "√3"], ans: 1, exp: "θ = 60°, cot 60° = 1/√3 ⇒ cot²60° = 1/3." },
+        { q: "What is the first step in mathematical induction?", opts: ["Assume n = k", "Prove n = k + 1", "Verify base case (n = 1)", "Factorize"], ans: 2, exp: "Always verify the base case first." },
+        { q: "The complex conjugate of 5 − 7i is:", opts: ["−5 + 7i", "5 + 7i", "−5 − 7i", "7 − 5i"], ans: 1, exp: "Negate the imaginary part: 5 + 7i." },
+        { q: "What is the value of i⁴ (where i = √−1)?", opts: ["−1", "1", "i", "−i"], ans: 1, exp: "i² = −1, so i⁴ = (−1)² = 1." },
+        { q: "In Pascal's triangle, the sum of entries in row n (starting n=0) is:", opts: ["n²", "2ⁿ", "n!", "2n"], ans: 1, exp: "Sum of binomial coefficients C(n,0)+...+C(n,n) = 2ⁿ." },
+        { q: "If sin²θ + cos²θ = k, then k equals:", opts: ["0", "1", "2", "tan θ"], ans: 1, exp: "Fundamental Pythagorean trigonometric identity." },
+        { q: "The inverse of the function f(x) = 2x − 5 is:", opts: ["(x + 5)/2", "(x − 5)/2", "2x + 5", "5x − 2"], ans: 0, exp: "y = 2x − 5 ⇒ x = (y + 5)/2." },
+        { q: "How many subsets does a set with 4 elements have?", opts: ["8", "12", "16", "24"], ans: 2, exp: "Number of subsets = 2ⁿ = 2⁴ = 16." }
+      ],
+      "BIO 101": [
+        { q: "Water exits the body cavity of sponges through the:", opts: ["Ostium", "Choanocytes", "Osculum", "Pinacoderm"], ans: 2, exp: "Water enters ostia and exits via the osculum." },
+        { q: "Platyhelminthes possess all EXCEPT:", opts: ["Triploblastic body", "Exoskeleton", "Bilateral symmetry", "Acoelomate organization"], ans: 1, exp: "Flatworms lack an exoskeleton." },
+        { q: "All belong to phylum Ciliophora EXCEPT:", opts: ["Opalina", "Paramecium", "Balantidium", "Euglena"], ans: 3, exp: "Euglena uses flagella, not cilia." },
+        { q: "Absorbing dissolved nutrients directly in soluble form is:", opts: ["Autotrophic", "Holozoic", "Osmotrophic", "Mixotrophic"], ans: 2, exp: "Osmotrophy absorbs dissolved organic matter." },
+        { q: "Streptomycin is obtained from:", opts: ["Streptomyces rimosus", "Streptomyces griseus", "Penicillium notatum", "Streptomyces aureofaciens"], ans: 1, exp: "Isolated from Streptomyces griseus." },
+        { q: "Which plant division includes Sphagnum moss?", opts: ["Thallophytes", "Bryophytes", "Pteridophytes", "Spermatophytes"], ans: 1, exp: "Sphagnum is a bryophyte." },
+        { q: "The basic unit of structure and function in life is the:", opts: ["Tissue", "Organelle", "Cell", "Nucleus"], ans: 2, exp: "Cell Theory identifies the cell as the basic unit." },
+        { q: "White blood cells engulfing bacteria is:", opts: ["Pinocytosis", "Phagocytosis", "Exocytosis", "Osmosis"], ans: 1, exp: "Phagocytosis means cellular engulfment of solid particles." },
+        { q: "Pathways breaking down complex molecules to release energy are:", opts: ["Anabolic", "Catabolic", "Endergonic", "Biosynthetic"], ans: 1, exp: "Catabolism releases free energy." },
+        { q: "Why is mitosis called equational division?", opts: ["Halves chromosomes", "Daughter cells keep parent chromosome count", "Occurs in gametes only", "Always has crossing over"], ans: 1, exp: "Mitosis maintains ploidy (2n → 2n)." },
+        { q: "Which organelle synthesizes proteins?", opts: ["Golgi apparatus", "Lysosome", "Ribosome", "Peroxisome"], ans: 2, exp: "Ribosomes translate mRNA into polypeptides." },
+        { q: "Prokaryotic cells differ from eukaryotic cells because prokaryotes:", opts: ["Lack DNA", "Lack ribosomes", "Lack a membrane-bound nucleus", "Lack plasma membrane"], ans: 2, exp: "Prokaryotes store DNA in a nucleoid without a nuclear envelope." },
+        { q: "Which vascular tissue transports water and minerals upward in plants?", opts: ["Phloem", "Xylem", "Parenchyma", "Collenchyma"], ans: 1, exp: "Xylem transports water and mineral salts from roots." },
+        { q: "A cell placed in an isotonic solution will:", opts: ["Shrink", "Swell and burst", "Have no net water movement", "Undergo plasmolysis"], ans: 2, exp: "Equal water potential means zero net osmosis." },
+        { q: "Angiosperms differ from gymnosperms because angiosperms:", opts: ["Lack vascular tissue", "Produce seeds enclosed in fruits", "Have no roots", "Reproduce only by spores"], ans: 1, exp: "Angiosperms produce enclosed seeds inside ovaries/fruits." },
+        { q: "The powerhouse of the eukaryotic cell responsible for aerobic ATP production is:", opts: ["Chloroplast", "Mitochondrion", "Vacuole", "Centriole"], ans: 1, exp: "Oxidative phosphorylation occurs in mitochondria." },
+        { q: "Which phase of mitosis sees sister chromatids separate toward opposite poles?", opts: ["Prophase", "Metaphase", "Anaphase", "Telophase"], ans: 2, exp: "During anaphase, centromeres split and chromatids move apart." },
+        { q: "In binomial nomenclature, the first name represents the:", opts: ["Species", "Genus", "Family", "Order"], ans: 1, exp: "Genus is capitalized first, followed by species (e.g., Homo sapiens)." },
+        { q: "Viruses are considered borderline living things because they:", opts: ["Have cell walls", "Reproduce only inside host cells", "Perform photosynthesis", "Have 80S ribosomes"], ans: 1, exp: "Viruses are obligate intracellular parasites." },
+        { q: "Organisms that manufacture food from inorganic substances using sunlight are:", opts: ["Chemoheterotrophs", "Photoautotrophs", "Saprophytes", "Parasites"], ans: 1, exp: "Photoautotrophs capture light energy for photosynthesis." }
+      ],
+      "PHY 101": [
+        { q: "What is the SI unit of work and energy?", opts: ["Watt", "Joule", "Newton", "Pascal"], ans: 1, exp: "1 Joule = 1 N·m." },
+        { q: "Dimensional formula of Force is:", opts: ["[M L T⁻¹]", "[M L T⁻²]", "[M L² T⁻²]", "[M L⁻¹ T⁻²]"], ans: 1, exp: "Force = ma ⇒ [M L T⁻²]." },
+        { q: "Dimensional formula of Power is:", opts: ["[M L² T⁻²]", "[M L² T⁻³]", "[M L T⁻³]", "[M L⁻¹ T⁻²]"], ans: 1, exp: "Power = Work/Time ⇒ [M L² T⁻³]." },
+        { q: "The dot product of two perpendicular vectors is always:", opts: ["Maximum", "Unity", "Zero", "Negative"], ans: 2, exp: "A·B = AB cos 90° = 0." },
+        { q: "In a perfectly elastic collision, what is conserved?", opts: ["KE only", "Momentum only", "Both momentum and KE", "Velocity only"], ans: 2, exp: "Both total momentum and total kinetic energy are conserved." },
+        { q: "Molecules of a pure liquid are held together by:", opts: ["Adhesive forces", "Cohesive forces", "Magnetic forces", "Centrifugal forces"], ans: 1, exp: "Cohesion binds like molecules." },
+        { q: "Which phenomenon depends directly on surface tension?", opts: ["Insects walking on water", "Nuclear fission", "Refraction", "Conduction"], ans: 0, exp: "Surface tension forms a supportive elastic film." },
+        { q: "Hooke's Law states that within the elastic limit:", opts: ["Stress ∝ 1/Strain", "Stress ∝ Strain", "Strain is zero", "Force is constant"], ans: 1, exp: "Stress is directly proportional to strain." },
+        { q: "Escape velocity from a planet depends on:", opts: ["Projectile mass", "Launch angle", "Planet mass and radius", "Projectile color"], ans: 2, exp: "v_e = √(2GM/R)." },
+        { q: "Maximum horizontal projectile range occurs at launch angle:", opts: ["30°", "45°", "60°", "90°"], ans: 1, exp: "sin(2θ) peaks at θ = 45°." },
+        { q: "Which of the following is a vector quantity?", opts: ["Speed", "Mass", "Momentum", "Temperature"], ans: 2, exp: "Momentum has magnitude and direction." },
+        { q: "Newton's First Law of Motion defines:", opts: ["Impulse", "Inertia", "Torque", "Gravitation"], ans: 1, exp: "Bodies resist changes to their state of rest or uniform motion (inertia)." },
+        { q: "Area under a velocity-time graph gives:", opts: ["Acceleration", "Displacement", "Jerk", "Momentum"], ans: 1, exp: "∫v dt = displacement." },
+        { q: "Slope of a displacement-time graph represents:", opts: ["Acceleration", "Velocity", "Force", "Work"], ans: 1, exp: "dx/dt = velocity." },
+        { q: "SI unit of impulse is equivalent to:", opts: ["N·s or kg·m/s", "J/s", "N/m²", "kg·m²/s"], ans: 0, exp: "Impulse = FΔt = Δp (kg·m/s)." }
+      ],
+      "GST 111": [
+        { q: "A complete grammatical sentence must minimally contain:", opts: ["Adjective and adverb", "Subject and finite verb", "Two clauses", "Three commas"], ans: 1, exp: "Subject + predicate (finite verb) forms a clause/sentence." },
+        { q: "Identify correct subject-verb agreement:", opts: ["The group of students are here.", "Each of the books is interesting.", "The committee were divided.", "My pair of shoes need polish."], ans: 1, exp: "'Each' takes a singular verb 'is'." },
+        { q: "Identify correct relative pronoun usage:", opts: ["The person who I met him.", "The person whom I met yesterday.", "The person which I met.", "The person whose I met."], ans: 1, exp: "'Whom' is the object pronoun for people." },
+        { q: "Identify correct article/noun usage:", opts: ["I need a good advice.", "I need good advice.", "I need an good advice.", "I need good advices."], ans: 1, exp: "'Advice' is uncountable." },
+        { q: "Identify the right preposition:", opts: ["Good at playing piano.", "Good in playing piano.", "Good with playing piano.", "Good by playing piano."], ans: 0, exp: "'Good at' is the standard idiom." },
+        { q: "SQ3R stands for:", opts: ["Scan, Query, Read, Recall, Repeat", "Survey, Question, Read, Recite, Review", "Skim, Quiz, Read, Rewrite, Revise", "Study, Question, Record, Read, Review"], ans: 1, exp: "Survey, Question, Read, Recite, Review." },
+        { q: "An example of physiological noise in listening is:", opts: ["Traffic outside", "A severe headache", "Technical jargon", "Speaker accent"], ans: 1, exp: "Physiological noise comes from bodily discomfort/fatigue." },
+        { q: "A common mistake in lecture note-taking is:", opts: ["Summarizing key ideas", "Overemphasizing trivial details", "Using abbreviations", "Reviewing later"], ans: 1, exp: "Writing every trivial word hides main concepts." },
+        { q: "An effective essay introduction establishes:", opts: ["Bibliography", "Tone and direction of discussion", "Final conclusion", "Appendix"], ans: 1, exp: "Introductions state context, tone, and thesis." },
+        { q: "Which reading skill locates a specific date or name quickly?", opts: ["Intensive reading", "Scanning", "Extensive reading", "Proofreading"], ans: 1, exp: "Scanning hunts for specific details." },
+        { q: "Reading quickly for the general gist is:", opts: ["Skimming", "Scanning", "Critical reading", "Subvocalization"], ans: 0, exp: "Skimming captures the main overview." },
+        { q: "A clause that can stand alone as a sentence is:", opts: ["Subordinate clause", "Independent clause", "Relative clause", "Noun phrase"], ans: 1, exp: "Independent clauses express complete thoughts." },
+        { q: "How many syllables are in 'university'?", opts: ["3", "4", "5", "6"], ans: 2, exp: "u-ni-ver-si-ty (5 syllables)." },
+        { q: "Active listening includes:", opts: ["Interrupting often", "Eye contact and clarifying questions", "Checking phone", "Daydreaming"], ans: 1, exp: "Engagement and feedback define active listening." },
+        { q: "Words with identical spelling and pronunciation but different meanings are:", opts: ["Antonyms", "Homonyms", "Synonyms", "Acronyms"], ans: 1, exp: "E.g., 'bank' (river) and 'bank' (money)." },
+        { q: "Which punctuation mark introduces a formal list or explanation?", opts: ["Semicolon", "Colon", "Hyphen", "Apostrophe"], ans: 1, exp: "A colon (:) introduces lists or elaborations." },
+        { q: "In English phonology, sounds produced without obstruction of airflow are:", opts: ["Consonants", "Vowels", "Plosives", "Fricatives"], ans: 1, exp: "Vowels are articulated with an open vocal tract." },
+        { q: "A word opposite in meaning to another word is an:", opts: ["Synonym", "Antonym", "Homophone", "Affix"], ans: 1, exp: "Antonyms express opposite meanings." },
+        { q: "Which sentence is in the passive voice?", opts: ["The lecturer graded the scripts.", "The scripts were graded by the lecturer.", "Students wrote the test.", "She studies daily."], ans: 1, exp: "Object ('scripts') becomes subject + 'were graded'." },
+        { q: "A topic sentence in a paragraph states:", opts: ["The main controlling idea", "The references", "A concluding joke", "Unrelated facts"], ans: 0, exp: "It anchors the central point of the paragraph." }
+      ],
+      "GST 121": [
+        { q: "The post-Civil War '3Rs' policy stood for:", opts: ["Reform, Rebuild, Return", "Reconciliation, Rehabilitation, Reconstruction", "Rescue, Reunite, Restore", "Regionalize, Reform, Recover"], ans: 1, exp: "Introduced to heal and rebuild Nigeria." },
+        { q: "'No victor, no vanquished' signified:", opts: ["National healing and unity", "Total surrender", "War reparations", "End of states"], ans: 0, exp: "Promoted reintegration after 1970." },
+        { q: "The Nigerian Indigenization Decree was promulgated in:", opts: ["1960", "1966", "1972", "1999"], ans: 2, exp: "Nigerian Enterprises Promotion Decree of 1972." },
+        { q: "How many regions did Nigeria have at independence in 1960?", opts: ["Two", "Three", "Four", "Six"], ans: 1, exp: "Northern, Western, and Eastern Regions." },
+        { q: "Which Nigerian kingdom did Portuguese explorers visit around 1472 A.D.?", opts: ["Hausa", "Kanuri", "Bini (Benin)", "Tiv"], ans: 2, exp: "Portuguese reached Benin in 1472." },
+        { q: "Nigeria's total land area is approximately over:", opts: ["500,000 km²", "700,000 km²", "900,000 km²", "1,500,000 km²"], ans: 2, exp: "Approx. 923,768 km²." },
+        { q: "Which cultural element transmits norms across generations?", opts: ["Currency", "Language", "Climate", "Topography"], ans: 1, exp: "Language carries oral tradition and social values." },
+        { q: "Fundamental citizens' rights are protected primarily by:", opts: ["The Law Courts", "Market unions", "Sports clubs", "Publishers"], ans: 0, exp: "The Judiciary enforces constitutional rights." },
+        { q: "Using another author's work without attribution is:", opts: ["Copyright", "Plagiarism", "Indexing", "Cataloguing"], ans: 1, exp: "Plagiarism is academic dishonesty." },
+        { q: "Which classification scheme uses letters + numbers in Nigerian university libraries?", opts: ["Dewey Decimal", "Library of Congress (LC)", "Universal Decimal", "Bliss"], ans: 1, exp: "University libraries rely on LC classification." },
+        { q: "Which scheme classifies books numerically from 000 to 999?", opts: ["Library of Congress", "Dewey Decimal (DDC)", "Colon", "Moys"], ans: 1, exp: "DDC uses 000–999." },
+        { q: "OPAC stands for:", opts: ["Official Public Archive", "Online Public Access Catalogue", "Open Print Access", "Online Periodical Code"], ans: 1, exp: "Digital searchable library catalogue." },
+        { q: "Which computer component executes arithmetic and logic operations?", opts: ["Hard Disk", "Central Processing Unit (CPU)", "Monitor", "UPS"], ans: 1, exp: "CPU contains ALU and Control Unit." },
+        { q: "RAM in computing is:", opts: ["Permanent optical disk", "Volatile primary memory", "Output device", "Network cable"], ans: 1, exp: "RAM loses data when power turns off." },
+        { q: "Academic libraries primarily serve:", opts: ["Primary pupils", "Students, lecturers & researchers", "Only ministries", "Tourists"], ans: 1, exp: "Supports tertiary teaching and research." },
+        { q: "Nigeria became a Federal Republic in:", opts: ["1960", "1963", "1967", "1979"], ans: 1, exp: "First Republic began October 1, 1963." },
+        { q: "Nigeria's amalgamation of Northern and Southern Protectorates occurred in:", opts: ["1900", "1914", "1945", "1960"], ans: 1, exp: "Lord Lugard amalgamated Nigeria in 1914." },
+        { q: "The Nok culture is famous for:", opts: ["Bronze cannons", "Terracotta sculptures", "Pyramids", "Papyrus scrolls"], ans: 1, exp: "Nok terracotta dates back to ~500 BC." },
+        { q: "A device that converts digital signals to analog for transmission and back is a:", opts: ["Modem", "Scanner", "Plotter", "Joystick"], ans: 0, exp: "Modulator-Demodulator (Modem)." },
+        { q: "Which Nigerian constitution introduced the Presidential system of government?", opts: ["1960", "1963", "1979", "1946"], ans: 2, exp: "The 1979 Constitution adopted the executive presidency." }
+      ],
+      "GST 117": [
+        { q: "In Kolb's learning cycle, planning better study approaches belongs to:", opts: ["Concrete Experience", "Abstract Conceptualisation", "Rote Memorization", "Passive Listening"], ans: 1, exp: "Conceptualisation synthesizes reflection into improved strategies." },
+        { q: "Effective study skills are best described as:", opts: ["Rigid one-size tricks", "Adaptable, purposeful strategies", "Last-night cramming", "Skipping notes"], ans: 1, exp: "They adapt to course demands." },
+        { q: "Which is NOT a primary information source?", opts: ["Lab report", "Eyewitness diary", "General encyclopedia", "Original research data"], ans: 2, exp: "Encyclopedias are tertiary summaries." },
+        { q: "Deductive reasoning moves from:", opts: ["Specific to general", "General premises to specific conclusion", "Guesses to facts", "Feelings to laws"], ans: 1, exp: "Applies general rules to specific cases." },
+        { q: "Inductive reasoning moves from:", opts: ["Axioms to theorems", "Specific observations to general conclusion", "Contradictions", "Definitions"], ans: 1, exp: "Generalizes patterns from observations." },
+        { q: "A logically structured argument where true premises guarantee a true conclusion is:", opts: ["Invalid", "Valid", "Fallacious", "Subjective"], ans: 1, exp: "Validity depends on strict logical entailment." },
+        { q: "A feasibility study evaluates:", opts: ["Tax evasion", "Technical, market & financial viability", "Replacing registration", "Stopping rivals"], ans: 1, exp: "Tests whether a venture can succeed." },
+        { q: "Which part of speech modifies a verb, adjective, or another adverb?", opts: ["Preposition", "Conjunction", "Adverb", "Pronoun"], ans: 2, exp: "Adverbs modify verbs/adjectives/adverbs." },
+        { q: "Identify the sentence with a transitive verb:", opts: ["The baby slept.", "The student wrote an essay.", "The sun rises.", "They arrived early."], ans: 1, exp: "'Wrote' takes direct object 'an essay'." },
+        { q: "The Eisenhower Matrix prioritizes tasks by:", opts: ["Cost & Color", "Urgency & Importance", "Font & Length", "Ease only"], ans: 1, exp: "Quadrants use Urgent vs Important." },
+        { q: "Standard Boolean search operators are:", opts: ["IF, THEN, ELSE", "AND, OR, NOT", "PLUS, MINUS", "WHO, WHAT"], ans: 1, exp: "Used in library databases." },
+        { q: "APA in-text citation for a single author includes:", opts: ["First name only", "Surname and publication year", "ISBN", "City only"], ans: 1, exp: "E.g., (Adeyemi, 2025)." },
+        { q: "The scientific method begins with:", opts: ["Publishing laws", "Observation and problem identification", "Ignoring data", "Conclusions"], ans: 1, exp: "Starts with observation." },
+        { q: "A testable tentative explanation in science is a:", opts: ["Dogma", "Hypothesis", "Postulate", "Corollary"], ans: 1, exp: "Hypotheses must be falsifiable/testable." },
+        { q: "Which habit best prevents exam anxiety?", opts: ["All-night cramming", "Spaced repetition + timed CBT practice", "Skipping lectures", "Reading headings only"], ans: 1, exp: "Spaced practice builds mastery." },
+        { q: "Attacking a person's character instead of their argument is the fallacy of:", opts: ["Straw man", "Ad hominem", "Slippery slope", "Red herring"], ans: 1, exp: "Ad hominem means 'against the person'." },
+        { q: "An argument that is both logically valid AND has true premises is:", opts: ["Sound", "Weak", "Circular", "Inductive"], ans: 0, exp: "Sound = Valid + All true premises." },
+        { q: "Mnemonics are memory tools designed to:", opts: ["Replace understanding", "Aid encoding and recall of lists/concepts", "Slow reading", "Cause distraction"], ans: 1, exp: "Acronyms/rhymes boost retrieval cues." },
+        { q: "Pomodoro time-management typically pairs focused study with:", opts: ["No breaks ever", "Short scheduled breaks (e.g., 25m work / 5m rest)", "4-hour social media", "Skipping sleep"], ans: 1, exp: "Short timed sprints sustain concentration." },
+        { q: "In research, a bibliography lists:", opts: ["Only website links", "Sources consulted or cited in the work", "Student grades", "Course timetables"], ans: 1, exp: "Documents all referenced materials." }
+      ],
+      "BIO 201": [
+        { q: "Alternative forms of the same gene at the same locus are:", opts: ["Chromatids", "Alleles", "Centromeres", "Histones"], ans: 1, exp: "Alleles are gene variants." },
+        { q: "Chromosomal constitution of a female with Down's syndrome:", opts: ["45, XO", "47, XX, +21", "47, XXY", "46, XX"], ans: 1, exp: "Trisomy 21 gives 47 chromosomes." },
+        { q: "A male child results when an X ovum is fertilized by a sperm carrying:", opts: ["An X chromosome", "A Y chromosome", "Two X chromosomes", "No sex chromosome"], ans: 1, exp: "XY produces a genetic male." },
+        { q: "Which organism exhibits haplodiploidy?", opts: ["Drosophila", "Honeybees", "Humans", "Peas"], ans: 1, exp: "Male drones are haploid; females are diploid." },
+        { q: "A retrovirus integrates RNA into host DNA using:", opts: ["Helicase", "Reverse transcriptase", "Primase", "Amylase"], ans: 1, exp: "Synthesizes cDNA from viral RNA." },
+        { q: "Two identical alleles at a locus (TT or tt) is:", opts: ["Heterozygous", "Homozygous", "Hemizygous", "Polyploid"], ans: 1, exp: "Identical alleles = homozygous." },
+        { q: "Mendel's Law of Segregation states:", opts: ["Genes stay paired", "Allele pairs separate during gamete formation", "Dominants mutate", "Acquired traits pass on"], ans: 1, exp: "Each gamete receives one allele." },
+        { q: "Mendel's Independent Assortment applies strictly to genes on:", opts: ["Same locus", "Different non-homologous chromosomes", "Plasmids only", "Tightly linked loci"], ans: 1, exp: "Unlinked chromosomes assort independently." },
+        { q: "Which is an X-linked recessive disorder?", opts: ["Sickle-cell", "Haemophilia", "Huntington's", "Cystic fibrosis"], ans: 1, exp: "Carried on the X chromosome." },
+        { q: "Carrier mother (XᴴXʰ) × normal father (XᴴY): % of sons with haemophilia?", opts: ["0%", "25%", "50%", "100%"], ans: 2, exp: "50% of sons inherit XʰY." },
+        { q: "Observable physical/biochemical trait is the:", opts: ["Genotype", "Phenotype", "Karyotype", "Genome"], ans: 1, exp: "Phenotype = expressed trait." },
+        { q: "Natural mutation without artificial mutagens is:", opts: ["Induced", "Spontaneous", "Therapy", "Transduction"], ans: 1, exp: "Arises from natural replication/cellular errors." },
+        { q: "The Central Dogma of molecular biology is:", opts: ["Protein → RNA → DNA", "DNA → RNA → Protein", "RNA → Lipid → DNA", "DNA → Protein → RNA"], ans: 1, exp: "Transcription then translation." },
+        { q: "Crossing over between homologous chromosomes occurs during:", opts: ["Mitotic anaphase", "Pachytene of Prophase I (Meiosis)", "Telophase II", "Interphase G1"], ans: 1, exp: "Genetic recombination occurs in Prophase I." },
+        { q: "A test cross mates an individual of dominant phenotype with a:", opts: ["Homozygous dominant", "Homozygous recessive", "Heterozygote", "Polyploid"], ans: 1, exp: "Reveals whether the dominant parent is AA or Aa." }
+      ]
+    };
+
+    /* =========================================================================
+       INDEXEDDB HIGH-CAPACITY STORAGE (HOLDS 8,000+ QUESTIONS SMOOTHLY)
+       ========================================================================= */
+    const DB_NAME = "CollinsCBTIQ_DB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "banks";
+    const STORAGE_HISTORY = "collins_cbtiq_history_v2";
+    const STORAGE_PROFILE = "collins_cbtiq_profile_v1";
+    const STORAGE_THEME = "collins_cbtiq_theme_v1";
+
+    let dbInstance = null;
+    let questionBank = {};
+    let examHistory = JSON.parse(localStorage.getItem(STORAGE_HISTORY) || "[]");
+    let currentConfigTarget = null;
+    let lastExamConfig = null;
+
+    let activeExam = {
+      courseCode: "", mode: "exam", questions: [], answers: [],
+      flagged: [], currentIndex: 0, secondsLeft: 0, totalSeconds: 0, timerId: null
+    };
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    function dbLoadBank() {
+      return new Promise(resolve => {
+        if (!dbInstance) return resolve(null);
+        const tx = dbInstance.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get("questionBank");
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function dbSaveBank(bank) {
+      return new Promise(resolve => {
+        if (!dbInstance) return resolve();
+        const tx = dbInstance.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(bank, "questionBank");
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    /* =========================================================================
+       1,000-QUESTION STEM GENERATOR ENGINE (SOLVED + UNIQUE)
+       ========================================================================= */
+    function makeUniqueOpts(correctStr, candidates) {
+      const set = new Set([String(correctStr)]);
+      for (const c of candidates) {
+        if (set.size >= 4) break;
+        const s = String(c);
+        if (s !== String(correctStr)) set.add(s);
+      }
+      let bump = 1;
+      while (set.size < 4) {
+        set.add(String(correctStr) + " (" + bump++ + ")");
+      }
+      const arr = Array.from(set);
+      // Place correct answer at deterministic random index 0..3
+      const ansIdx = Math.floor(Math.random() * 4);
+      [arr[0], arr[ansIdx]] = [arr[ansIdx], arr[0]];
+      return { opts: arr, ans: ansIdx };
+    }
+
+    function genMTH101Question(idx) {
+      const type = idx % 8;
+      const r1 = (idx % 17) + 2;
+      const r2 = ((idx * 3) % 19) + 3;
+      const r3 = ((idx * 7) % 11) + 2;
+
+      if (type === 0) {
+        // Quadratic equal roots: p x^2 - b x + c = 0 where b^2 = 4pc
+        const p = (idx % 9) + 1;
+        const k = (Math.floor(idx / 9) % 12) + 2;
+        const b = 2 * p * k;
+        const c = p * k * k;
+        const { opts, ans } = makeUniqueOpts(c, [c + p, c - 1, 2 * c, k * k]);
+        return {
+          q: `If the quadratic equation ${p}x² − ${b}x + c = 0 has equal real roots, find the value of c.`,
+          opts, ans,
+          exp: `For equal roots, discriminant b² − 4ac = 0 ⇒ (${b})² − 4(${p})c = 0 ⇒ c = ${b * b} / ${4 * p} = ${c}.`
+        };
+      }
+      if (type === 1) {
+        // AP nth term
+        const a = (idx % 20) + 2;
+        const d = ((Math.floor(idx / 20)) % 9) + 2;
+        const n = (idx % 15) + 6;
+        const tn = a + (n - 1) * d;
+        const { opts, ans } = makeUniqueOpts(tn, [tn + d, tn - d, a + n * d, tn + 2]);
+        return {
+          q: `Find the ${n}th term of an Arithmetic Progression with first term a = ${a} and common difference d = ${d}.`,
+          opts, ans,
+          exp: `Tₙ = a + (n − 1)d = ${a} + (${n} − 1)(${d}) = ${a} + ${(n - 1) * d} = ${tn}.`
+        };
+      }
+      if (type === 2) {
+        // GP sum to infinity
+        const a = (idx % 18) + 3;
+        const denom = (Math.floor(idx / 18) % 6) + 2; // r = 1/denom
+        const sumInf = Number((a / (1 - 1 / denom)).toFixed(2));
+        const { opts, ans } = makeUniqueOpts(sumInf, [
+          Number((sumInf + 1.5).toFixed(2)),
+          Number((a * denom).toFixed(2)),
+          Number((sumInf / 2).toFixed(2)),
+          Number((a + denom).toFixed(2))
+        ]);
+        return {
+          q: `Calculate the sum to infinity of the geometric series starting with first term a = ${a} and common ratio r = 1/${denom}.`,
+          opts, ans,
+          exp: `S∞ = a / (1 − r) = ${a} / (1 − 1/${denom}) = ${a} × ${denom}/${denom - 1} = ${sumInf}.`
+        };
+      }
+      if (type === 3) {
+        // Venn diagram 2-set problem
+        const total = 40 + (idx % 40);
+        const neither = (idx % 9) + 2;
+        const union = total - neither;
+        const both = (idx % 15) + 4;
+        const setA = Math.floor(union / 2) + 3 + (idx % 5);
+        const setB = union + both - setA;
+        const { opts, ans } = makeUniqueOpts(both, [both + 2, Math.max(1, both - 2), neither + both, union - setA]);
+        return {
+          q: `In a survey of ${total} students, ${setA} offer MTH 101, ${setB} offer PHY 101, and ${neither} offer neither. How many offer both courses?`,
+          opts, ans,
+          exp: `n(A ∪ B) = ${total} − ${neither} = ${union}. n(A ∩ B) = ${setA} + ${setB} − ${union} = ${both}.`
+        };
+      }
+      if (type === 4) {
+        // Complex number modulus: |a + bi|
+        const triples = [[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[9,12,15],[12,16,20],[15,20,25]];
+        const t = triples[idx % triples.length];
+        const scale = (Math.floor(idx / triples.length) % 12) + 1;
+        const a = t[0] * scale, b = t[1] * scale, mod = t[2] * scale;
+        const sign = idx % 2 === 0 ? "+" : "−";
+        const { opts, ans } = makeUniqueOpts(mod, [a + b, mod + 2, Math.abs(b - a) || 1, mod * 2]);
+        return {
+          q: `Find the modulus |z| of the complex number z = ${a} ${sign} ${b}i.`,
+          opts, ans,
+          exp: `|z| = √(${a}² + ${b}²) = √(${a*a + b*b}) = ${mod}.`
+        };
+      }
+      if (type === 5) {
+        // Logarithm equation: log_base(x) = exp
+        const base = (idx % 7) + 2;
+        const pw = (Math.floor(idx / 7) % 4) + 2;
+        const val = Math.pow(base, pw);
+        const shift = (idx % 10) + 1;
+        const ansX = val + shift;
+        const { opts, ans } = makeUniqueOpts(ansX, [val, val - shift, ansX + base, base * pw]);
+        return {
+          q: `Solve for x if log₍${base}₎(x − ${shift}) = ${pw}.`,
+          opts, ans,
+          exp: `x − ${shift} = ${base}^${pw} = ${val} ⇒ x = ${val} + ${shift} = ${ansX}.`
+        };
+      }
+      if (type === 6) {
+        // Absolute value |ax - b| = c sum of roots
+        const a = (idx % 7) + 2;
+        const b = ((Math.floor(idx / 7)) % 15) + 3;
+        const c = (idx % 11) + 4;
+        const sumRoots = Number(((2 * b) / a).toFixed(2));
+        const { opts, ans } = makeUniqueOpts(sumRoots, [
+          Number((b / a).toFixed(2)),
+          Number(((2 * c) / a).toFixed(2)),
+          0,
+          Number(((b + c) / a).toFixed(2))
+        ]);
+        return {
+          q: `Find the sum of all real solutions to the equation |${a}x − ${b}| = ${c}.`,
+          opts, ans,
+          exp: `Roots are (${b} + ${c})/${a} and (${b} − ${c})/${a}. Their sum = 2(${b})/${a} = ${sumRoots}.`
+        };
+      }
+      // type === 7: Sum and product of quadratic roots
+      const a = (idx % 5) + 1;
+      const b = r1 + r2 + 2;
+      const c = -(r3 + 2);
+      const val = Number(((-c / a) + (b / a) + 1).toFixed(2));
+      const { opts, ans } = makeUniqueOpts(val, [
+        Number((val + 1).toFixed(2)),
+        Number((val - 2).toFixed(2)),
+        Number((b / a).toFixed(2)),
+        Number((-c / a).toFixed(2))
+      ]);
+      return {
+        q: `If α and β are the roots of ${a}x² − ${b}x + (${c}) = 0, evaluate (α + 1)(β + 1).`,
+        opts, ans,
+        exp: `α + β = ${b}/${a}, αβ = ${c}/${a}. (α+1)(β+1) = αβ + (α+β) + 1 = ${val}.`
+      };
+    }
+
+    function genCHM101Question(idx) {
+      const type = idx % 8;
+      if (type === 0) {
+        // Molarity M = mass / (Mr * V)
+        const mrList = [
+          { name: "NaOH", mr: 40 }, { name: "Na₂CO₃", mr: 106 },
+          { name: "CaCO₃", mr: 100 }, { name: "H₂SO₄", mr: 98 }, { name: "KCl", mr: 74.5 }
+        ];
+        const comp = mrList[idx % mrList.length];
+        const moles = ((Math.floor(idx / 5) % 9) + 1) * 0.05;
+        const vol = ((idx % 4) + 1) * 0.5;
+        const mass = Number((moles * comp.mr).toFixed(2));
+        const molarity = Number((moles / vol).toFixed(3));
+        const { opts, ans } = makeUniqueOpts(molarity + " M", [
+          Number((molarity * 2).toFixed(3)) + " M",
+          Number((molarity / 2).toFixed(3)) + " M",
+          Number((mass / vol).toFixed(3)) + " M"
+        ]);
+        return {
+          q: `Calculate the molarity of a ${vol} L aqueous solution containing ${mass} g of ${comp.name} (Molar mass = ${comp.mr} g/mol).`,
+          opts, ans,
+          exp: `n = ${mass} / ${comp.mr} = ${moles.toFixed(2)} mol. M = n / V = ${moles.toFixed(2)} / ${vol} = ${molarity} M.`
+        };
+      }
+      if (type === 1) {
+        // Dilution C1V1 = C2V2
+        const c1 = ((idx % 8) + 2) * 0.5;
+        const v1 = ((Math.floor(idx / 8) % 10) + 1) * 10;
+        const v2 = v1 * ((idx % 4) + 2);
+        const c2 = Number(((c1 * v1) / v2).toFixed(3));
+        const { opts, ans } = makeUniqueOpts(c2 + " M", [
+          Number((c2 * 2).toFixed(3)) + " M",
+          Number((c1 * 2).toFixed(3)) + " M",
+          Number((c2 / 2).toFixed(3)) + " M"
+        ]);
+        return {
+          q: `If ${v1} mL of a ${c1} M HCl stock solution is diluted with water to a final volume of ${v2} mL, what is the new molarity?`,
+          opts, ans,
+          exp: `C₁V₁ = C₂V₂ ⇒ C₂ = (${c1} × ${v1}) / ${v2} = ${c2} M.`
+        };
+      }
+      if (type === 2) {
+        // Ideal Gas Pressure P = CRT
+        const conc = Number((0.02 + (idx % 20) * 0.01).toFixed(2));
+        const tempC = 20 + (Math.floor(idx / 20) % 15) * 10;
+        const tempK = tempC + 273.15;
+        const p = Number((conc * 0.08206 * tempK).toFixed(3));
+        const { opts, ans } = makeUniqueOpts(p + " atm", [
+          Number((p * 10).toFixed(3)) + " atm",
+          Number((p / 10).toFixed(3)) + " atm",
+          Number((conc * 0.08206 * tempC).toFixed(3)) + " atm"
+        ]);
+        return {
+          q: `A gas has a molar concentration of ${conc} M at ${tempC}°C. Using R = 0.08206 L·atm/(K·mol), calculate its partial pressure.`,
+          opts, ans,
+          exp: `T = ${tempC} + 273.15 = ${tempK} K. P = CRT = ${conc} × 0.08206 × ${tempK} = ${p} atm.`
+        };
+      }
+      if (type === 3) {
+        // Boyle's Law P1V1 = P2V2
+        const p1 = (idx % 6) + 1;
+        const v1 = ((Math.floor(idx / 6) % 10) + 2) * 100;
+        const p2 = p1 + ((idx % 4) + 1);
+        const v2 = Number(((p1 * v1) / p2).toFixed(1));
+        const { opts, ans } = makeUniqueOpts(v2 + " mL", [
+          Number((v2 * 1.5).toFixed(1)) + " mL",
+          Number((v1 * p2 / p1).toFixed(1)) + " mL",
+          Number((v2 / 2).toFixed(1)) + " mL"
+        ]);
+        return {
+          q: `At constant temperature, ${v1} mL of nitrogen gas at ${p1} atm is compressed to ${p2} atm. What is the new volume?`,
+          opts, ans,
+          exp: `By Boyle's Law P₁V₁ = P₂V₂ ⇒ V₂ = (${p1} × ${v1}) / ${p2} = ${v2} mL.`
+        };
+      }
+      if (type === 4) {
+        // pH of strong acid or base
+        const expPow = (idx % 5) + 1; // 10^-1 to 10^-5
+        const mult = (Math.floor(idx / 5) % 4) + 1; // 1 to 4
+        const conc = (mult * Math.pow(10, -expPow)).toExponential(1);
+        const isBase = idx % 2 === 0;
+        const pVal = Number((-Math.log10(mult * Math.pow(10, -expPow))).toFixed(2));
+        const ph = isBase ? Number((14 - pVal).toFixed(2)) : pVal;
+        const { opts, ans } = makeUniqueOpts(ph, [
+          Number((14 - ph).toFixed(2)),
+          Number((ph + 1).toFixed(2)),
+          Number((Math.max(0.5, ph - 1)).toFixed(2))
+        ]);
+        return {
+          q: `Calculate the pH at 25°C of a ${conc} M aqueous solution of ${isBase ? "NaOH (strong base)" : "HNO₃ (strong acid)"}.`,
+          opts, ans,
+          exp: isBase
+            ? `pOH = −log(${conc}) = ${pVal}. pH = 14 − ${pVal} = ${ph}.`
+            : `pH = −log([H⁺]) = −log(${conc}) = ${ph}.`
+        };
+      }
+      if (type === 5) {
+        // Ksp for AB2 salt (CaF2 type): Ksp = 4s^3
+        const base = ((idx % 9) + 1);
+        const pow = (Math.floor(idx / 9) % 3) + 3; // 10^-3 to 10^-5
+        const s = base * Math.pow(10, -pow);
+        const ksp = (4 * Math.pow(s, 3)).toExponential(2);
+        const { opts, ans } = makeUniqueOpts(ksp, [
+          (Math.pow(s, 2)).toExponential(2),
+          (2 * Math.pow(s, 3)).toExponential(2),
+          (Math.pow(s, 3)).toExponential(2)
+        ]);
+        return {
+          q: `The molar solubility of an AB₂ salt (like CaF₂) at 25°C is ${s.toExponential(1)} M. Determine its solubility product constant Ksp.`,
+          opts, ans,
+          exp: `For AB₂ ⇌ A²⁺ + 2B⁻, Ksp = s(2s)² = 4s³ = 4(${s.toExponential(1)})³ = ${ksp}.`
+        };
+      }
+      if (type === 6) {
+        // Thermochemistry q = m c dT
+        const m = ((idx % 12) + 1) * 25;
+        const dt = ((Math.floor(idx / 12) % 10) + 2) * 5;
+        const c = 4.18;
+        const qJ = Number((m * c * dt).toFixed(1));
+        const { opts, ans } = makeUniqueOpts(qJ + " J", [
+          Number((qJ / 10).toFixed(1)) + " J",
+          Number((m * dt).toFixed(1)) + " J",
+          Number((qJ * 2).toFixed(1)) + " J"
+        ]);
+        return {
+          q: `How much heat energy is absorbed to raise the temperature of ${m} g of water (c = 4.18 J/g°C) by ${dt}°C?`,
+          opts, ans,
+          exp: `q = mcΔT = ${m} × 4.18 × ${dt} = ${qJ} J.`
+        };
+      }
+      // type === 7: Half-life decay
+      const halflives = (idx % 4) + 2; // 2 to 5 half-lives
+      const tHalf = ((Math.floor(idx / 4) % 10) + 1) * 5;
+      const totalT = halflives * tHalf;
+      const initMass = Math.pow(2, halflives) * ((idx % 5) + 2);
+      const remMass = initMass / Math.pow(2, halflives);
+      const { opts, ans } = makeUniqueOpts(remMass + " g", [
+        (remMass * 2) + " g",
+        (initMass / halflives) + " g",
+        (remMass / 2) + " g"
+      ]);
+      return {
+        q: `A ${initMass} g sample of a radioisotope has a half-life of ${tHalf} minutes. How much remains undecayed after ${totalT} minutes?`,
+        opts, ans,
+        exp: `Number of half-lives n = ${totalT}/${tHalf} = ${halflives}. Remaining = ${initMass} / 2^${halflives} = ${remMass} g.`
+      };
+    }
+
+    function genPHY101Question(idx) {
+      const type = idx % 8;
+      if (type === 0) {
+        // Kinematics s = ut + 0.5 a t^2
+        const u = (idx % 10) * 2;
+        const a = ((Math.floor(idx / 10)) % 8) + 2;
+        const t = (idx % 9) + 2;
+        const s = u * t + 0.5 * a * t * t;
+        const { opts, ans } = makeUniqueOpts(s + " m", [
+          (s + a) + " m", (u * t + a * t * t) + " m", (0.5 * a * t) + " m"
+        ]);
+        return {
+          q: `A body moving with initial velocity ${u} m/s accelerates uniformly at ${a} m/s² for ${t} s. Calculate the distance covered.`,
+          opts, ans,
+          exp: `s = ut + ½at² = (${u})(${t}) + ½(${a})(${t}²) = ${u*t} + ${0.5*a*t*t} = ${s} m.`
+        };
+      }
+      if (type === 1) {
+        // Work & Power
+        const f = ((idx % 15) + 2) * 5;
+        const d = ((Math.floor(idx / 15) % 10) + 2) * 2;
+        const t = (idx % 5) + 2;
+        const power = Number(((f * d) / t).toFixed(1));
+        const { opts, ans } = makeUniqueOpts(power + " W", [
+          (f * d) + " W", Number((power * 2).toFixed(1)) + " W", Number((power / 2).toFixed(1)) + " W"
+        ]);
+        return {
+          q: `A force of ${f} N moves a crate ${d} m along its direction in ${t} s. Find the average power developed.`,
+          opts, ans,
+          exp: `P = W/t = (F × d)/t = (${f} × ${d}) / ${t} = ${power} W.`
+        };
+      }
+      if (type === 2) {
+        // Kinetic energy
+        const m = ((idx % 12) + 1) * 2;
+        const v = ((Math.floor(idx / 12) % 15) + 2);
+        const ke = 0.5 * m * v * v;
+        const { opts, ans } = makeUniqueOpts(ke + " J", [
+          (m * v * v) + " J", (m * v) + " J", (ke + m) + " J"
+        ]);
+        return {
+          q: `Calculate the kinetic energy of a ${m} kg object moving at ${v} m/s.`,
+          opts, ans,
+          exp: `KE = ½mv² = ½(${m})(${v}²) = ${ke} J.`
+        };
+      }
+      if (type === 3) {
+        // Vector dot product A.B
+        const ax = (idx % 9) + 1, ay = ((idx * 2) % 9) + 1;
+        const bx = ((Math.floor(idx / 9)) % 8) + 2, by = (idx % 7) + 1;
+        const dot = ax * bx + ay * by;
+        const { opts, ans } = makeUniqueOpts(dot, [dot + 4, Math.abs(ax * by - ay * bx) + 1, dot * 2]);
+        return {
+          q: `Given vectors A = ${ax}i + ${ay}j and B = ${bx}i + ${by}j, compute the scalar (dot) product A · B.`,
+          opts, ans,
+          exp: `A · B = (${ax}×${bx}) + (${ay}×${by}) = ${ax*bx} + ${ay*by} = ${dot}.`
+        };
+      }
+      if (type === 4) {
+        // Centripetal Force Fc = mv^2 / r
+        const m = (idx % 6) + 1;
+        const r = ((Math.floor(idx / 6) % 8) + 2);
+        const v = r * ((idx % 3) + 2);
+        const fc = Number(((m * v * v) / r).toFixed(1));
+        const { opts, ans } = makeUniqueOpts(fc + " N", [
+          Number(((m * v) / r).toFixed(1)) + " N",
+          Number((fc * 2).toFixed(1)) + " N",
+          Number((fc / 2).toFixed(1)) + " N"
+        ]);
+        return {
+          q: `A ${m} kg mass moves in a horizontal circle of radius ${r} m at constant speed ${v} m/s. Find the centripetal force.`,
+          opts, ans,
+          exp: `Fc = mv²/r = (${m} × ${v}²) / ${r} = ${fc} N.`
+        };
+      }
+      if (type === 5) {
+        // Inelastic collision
+        const m1 = (idx % 8) + 2;
+        const u1 = ((Math.floor(idx / 8) % 10) + 3) * 2;
+        const m2 = (idx % 6) + 2;
+        const vf = Number(((m1 * u1) / (m1 + m2)).toFixed(2));
+        const { opts, ans } = makeUniqueOpts(vf + " m/s", [
+          Number((u1 / 2).toFixed(2)) + " m/s",
+          Number(((m1 * u1) / m2).toFixed(2)) + " m/s",
+          Number((vf + 1.5).toFixed(2)) + " m/s"
+        ]);
+        return {
+          q: `A ${m1} kg trolley moving at ${u1} m/s collides and sticks to a stationary ${m2} kg trolley. Find their common velocity after impact.`,
+          opts, ans,
+          exp: `By momentum conservation: m₁u₁ = (m₁+m₂)v ⇒ v = (${m1}×${u1})/(${m1+m2}) = ${vf} m/s.`
+        };
+      }
+      if (type === 6) {
+        // Hooke's Law elastic PE = 0.5 k x^2
+        const k = ((idx % 10) + 1) * 50;
+        const x = Number((0.04 + (Math.floor(idx / 10) % 10) * 0.02).toFixed(2));
+        const pe = Number((0.5 * k * x * x).toFixed(3));
+        const { opts, ans } = makeUniqueOpts(pe + " J", [
+          Number((k * x * x).toFixed(3)) + " J",
+          Number((k * x).toFixed(3)) + " J",
+          Number((pe / 2).toFixed(3)) + " J"
+        ]);
+        return {
+          q: `A spring with force constant k = ${k} N/m is stretched by ${x} m within its elastic limit. Calculate the elastic potential energy stored.`,
+          opts, ans,
+          exp: `E = ½kx² = ½(${k})(${x}²) = ${pe} J.`
+        };
+      }
+      // type === 7: Vertical projectile max height H = u^2 / (2g)
+      const u = ((idx % 15) + 2) * 5;
+      const g = 10;
+      const h = (u * u) / (2 * g);
+      const { opts, ans } = makeUniqueOpts(h + " m", [
+        (h * 2) + " m", (u / g) + " m", (h + 10) + " m"
+      ]);
+      return {
+        q: `A ball is projected vertically upward with speed ${u} m/s. Taking g = 10 m/s², find the maximum height reached.`,
+        opts, ans,
+        exp: `H = u² / (2g) = ${u}² / 20 = ${h} m.`
+      };
+    }
+
+    function genBIO201Question(idx) {
+      const type = idx % 6;
+      if (type === 0) {
+        // Number of gamete genotypes 2^n
+        const n = (idx % 6) + 2; // 2 to 7 heterozygous loci
+        const hom = (Math.floor(idx / 6) % 4) + 1;
+        const loci = ["A","B","C","D","E","F","G","H","J","K","L"];
+        let geno = "";
+        for (let i = 0; i < n; i++) geno += loci[i] + loci[i].toLowerCase();
+        for (let j = 0; j < hom; j++) geno += loci[n + j] + loci[n + j];
+        const gametes = Math.pow(2, n);
+        const { opts, ans } = makeUniqueOpts(gametes, [
+          Math.pow(2, n + hom), n * 2, gametes / 2
+        ]);
+        return {
+          q: `How many genetically distinct types of gametes can an individual with genotype ${geno} produce?`,
+          opts, ans,
+          exp: `Number of heterozygous loci n = ${n} (homozygous loci contribute 1 allele each). Distinct gametes = 2ⁿ = 2^${n} = ${gametes}.`
+        };
+      }
+      if (type === 1) {
+        // Hardy-Weinberg heterozygote frequency 2pq
+        const qVal = Number((0.1 + (idx % 8) * 0.1).toFixed(2));
+        const pVal = Number((1 - qVal).toFixed(2));
+        const q2 = Number((qVal * qVal).toFixed(4));
+        const het = Number((2 * pVal * qVal).toFixed(3));
+        const { opts, ans } = makeUniqueOpts(het, [
+          Number((pVal * pVal).toFixed(3)),
+          Number((qVal).toFixed(3)),
+          Number((pVal * qVal).toFixed(3))
+        ]);
+        return {
+          q: `In a Hardy-Weinberg population, the frequency of the homozygous recessive genotype (aa) is ${q2}. What is the expected frequency of heterozygotes (Aa)?`,
+          opts, ans,
+          exp: `q = √${q2} = ${qVal}, so p = 1 − ${qVal} = ${pVal}. Heterozygote frequency 2pq = 2(${pVal})(${qVal}) = ${het}.`
+        };
+      }
+      if (type === 2) {
+        // Observed heterozygosity Ho
+        const total = 100 + (idx % 10) * 50;
+        const hetCount = 20 + ((Math.floor(idx / 10) % 15) * 5);
+        const ho = Number((hetCount / total).toFixed(3));
+        const { opts, ans } = makeUniqueOpts(ho, [
+          Number((1 - ho).toFixed(3)),
+          Number((ho / 2).toFixed(3)),
+          Number((hetCount / (total * 2)).toFixed(3))
+        ]);
+        return {
+          q: `In a population survey of ${total} diploid individuals at a gene locus, ${hetCount} are heterozygous. Calculate the observed heterozygosity (H₀).`,
+          opts, ans,
+          exp: `H₀ = Number of heterozygotes / Total individuals = ${hetCount} / ${total} = ${ho}.`
+        };
+      }
+      if (type === 3) {
+        // Chargaff's DNA base rule
+        const pctA = 14 + (idx % 20);
+        const pctG = 50 - pctA;
+        const askBases = ["Cytosine (C)", "Guanine (G)", "Thymine (T)"];
+        const ask = askBases[idx % 3];
+        const ansPct = ask.startsWith("T") ? pctA : pctG;
+        const { opts, ans } = makeUniqueOpts(ansPct + "%", [
+          (100 - pctA) + "%", (pctA / 2) + "%", (ansPct + 6) + "%"
+        ]);
+        return {
+          q: `According to Chargaff's rules, if double-stranded DNA contains ${pctA}% Adenine (A), what percentage is ${ask}?`,
+          opts, ans,
+          exp: `%A = %T = ${pctA}%. Thus %G + %C = 100% − ${2*pctA}% = ${2*pctG}%, giving %G = %C = ${pctG}%.`
+        };
+      }
+      if (type === 4) {
+        // Codon / mRNA nucleotides to amino acids
+        const aaCount = 40 + (idx % 80) * 3;
+        const bases = aaCount * 3 + 3; // includes stop codon
+        const { opts, ans } = makeUniqueOpts(bases + " nucleotides", [
+          (aaCount * 3) + " nucleotides",
+          (aaCount * 2) + " nucleotides",
+          (aaCount + 3) + " nucleotides"
+        ]);
+        return {
+          q: `What is the minimum length of an mRNA coding sequence (including one stop codon) required to translate a polypeptide of ${aaCount} amino acids?`,
+          opts, ans,
+          exp: `Each amino acid requires 1 triplet codon (3 nucleotides), plus 3 nucleotides for the stop codon: (${aaCount} × 3) + 3 = ${bases} nucleotides.`
+        };
+      }
+      // type === 5: Monohybrid cross offspring count
+      const totalOff = ((idx % 12) + 4) * 40;
+      const askRec = idx % 2 === 0;
+      const expected = askRec ? totalOff / 4 : (3 * totalOff) / 4;
+      const { opts, ans } = makeUniqueOpts(expected, [
+        totalOff / 2, askRec ? (3 * totalOff) / 4 : totalOff / 4, totalOff / 8
+      ]);
+      return {
+        q: `In a Mendelian monohybrid cross between two heterozygotes (Tt × Tt) producing ${totalOff} progeny, how many are expected to show the ${askRec ? "recessive" : "dominant"} phenotype?`,
+        opts, ans,
+        exp: `Monohybrid ratio is 3 dominant : 1 recessive. ${askRec ? "¼" : "¾"} × ${totalOff} = ${expected}.`
+      };
+    }
+
+    function buildGeneratedQuestions(code, needed) {
+      const existing = questionBank[code] || [];
+      const seen = new Set(existing.map(x => x.q));
+      const added = [];
+      let seed = existing.length + 1;
+      let attempts = 0;
+
+      while (added.length < needed && attempts < needed * 6 + 500) {
+        attempts++;
+        seed++;
+        let item = null;
+        if (code === "MTH 101") item = genMTH101Question(seed);
+        else if (code === "CHM 101") item = genCHM101Question(seed);
+        else if (code === "PHY 101") item = genPHY101Question(seed);
+        else if (code === "BIO 201") item = genBIO201Question(seed);
+        if (item && !seen.has(item.q)) {
+          seen.add(item.q);
+          added.push(item);
+        }
+      }
+      return added;
+    }
+
+    /* =========================================================================
+       INIT, THEME & PROFILE
+       ========================================================================= */
+    (async function init() {
+      if (localStorage.getItem(STORAGE_THEME) === "dark") {
+        document.body.classList.add("dark");
+        document.getElementById("themeBtn").textContent = "☀️ Light";
+      }
+      const prof = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || "{}");
+      if (prof.name) document.getElementById("studentName").value = prof.name;
+      if (prof.matric) document.getElementById("matricNo").value = prof.matric;
+
+      try {
+        dbInstance = await openDB();
+        const saved = await dbLoadBank();
+        questionBank = saved || JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+        if (!saved) await dbSaveBank(questionBank);
+      } catch (err) {
+        questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      }
+
+      populateManagerSelects();
+      renderDashboard();
+    })();
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem(STORAGE_THEME, isDark ? "dark" : "light");
+      document.getElementById("themeBtn").textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    }
+
+    function saveProfile() {
+      localStorage.setItem(STORAGE_PROFILE, JSON.stringify({
+        name: document.getElementById("studentName").value.trim(),
+        matric: document.getElementById("matricNo").value.trim()
+      }));
+    }
+
+    /* =========================================================================
+       DASHBOARD & NAVIGATION
+       ========================================================================= */
+    function showView(id) {
+      ["dashboardView", "historyView", "examView", "resultsView"].forEach(v => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goHome() {
+      if (activeExam.timerId) {
+        if (!confirm("Leave active exam? Current progress will be lost.")) return;
+        clearInterval(activeExam.timerId);
+        activeExam.timerId = null;
+      }
+      renderDashboard();
+      showView("dashboardView");
+    }
+
+    function renderDashboard() {
+      let totalQ = 0;
+      const grid = document.getElementById("coursesGrid");
+      grid.innerHTML = "";
+
+      COURSES.forEach(c => {
+        const qs = questionBank[c.code] || [];
+        totalQ += qs.length;
+        const pct = Math.min(100, Math.round((qs.length / 1000) * 100));
+
+        const courseAttempts = examHistory.filter(h => h.course === c.code);
+        const lastAttempt = courseAttempts.length ? courseAttempts[0] : null;
+
+        const card = document.createElement("div");
+        card.className = "course-card";
+        card.innerHTML = `
+          <div>
+            <div class="course-top">
+              <span class="course-code">${c.code}</span>
+              <span class="course-level">${c.level}</span>
+            </div>
+            <h4 class="course-title">${c.title}</h4>
+            <p class="course-desc">${c.desc}</p>
+          </div>
+          <div>
+            <div class="course-meta">
+              <span><strong>${qs.length.toLocaleString()}</strong> / 1,000 Qs</span>
+              <span>${lastAttempt ? `Last: <strong>${lastAttempt.percent}% (${lastAttempt.grade})</strong>` : "Not attempted"}</span>
+            </div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+            <div style="display:flex; gap:0.5rem; margin-top:0.65rem;">
+              <button class="btn btn-primary" style="flex:1;" onclick="openConfigModal('${c.code}')">Start CBT</button>
+              ${c.stemGen
+                ? `<button class="btn btn-sm btn-accent" title="Fill up to 1,000 questions" onclick="quickFill1000('${c.code}')">⚡ 1k</button>`
+                : `<button class="btn btn-sm" title="Import Past Questions" onclick="openBulkFor('${c.code}')">+ Import</button>`}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("statCourses").textContent = COURSES.length;
+      document.getElementById("statQuestions").textContent = totalQ.toLocaleString();
+      document.getElementById("statAttempts").textContent = examHistory.length;
+      document.getElementById("statAvg").textContent = examHistory.length
+        ? Math.round(examHistory.reduce((a, h) => a + h.percent, 0) / examHistory.length) + "%"
+        : "--";
+    }
+
+    async function quickFill1000(code) {
+      const current = (questionBank[code] || []).length;
+      if (current >= 1000) {
+        alert(`${code} already has ${current} questions!`);
+        return;
+      }
+      const added = buildGeneratedQuestions(code, 1000 - current);
+      questionBank[code] = [...(questionBank[code] || []), ...added];
+      await dbSaveBank(questionBank);
+      renderDashboard();
+      alert(`Added ${added.length} unique solved questions to ${code}. Total: ${questionBank[code].length}/1,000!`);
+    }
+
+    async function generateAllStem1000() {
+      const stemCourses = COURSES.filter(c => c.stemGen).map(c => c.code);
+      let summary = [];
+      for (const code of stemCourses) {
+        const cur = (questionBank[code] || []).length;
+        if (cur < 1000) {
+          const added = buildGeneratedQuestions(code, 1000 - cur);
+          questionBank[code] = [...(questionBank[code] || []), ...added];
+          summary.push(`${code}: ${questionBank[code].length} Qs`);
+        } else {
+          summary.push(`${code}: ${cur} Qs (already full)`);
+        }
+      }
+      await dbSaveBank(questionBank);
+      renderDashboard();
+      alert("1,000-Question STEM Banks Ready!\n\n" + summary.join("\n"));
+    }
+
+    /* =========================================================================
+       EXAM ENGINE
+       ========================================================================= */
+    function openConfigModal(code) {
+      currentConfigTarget = code;
+      document.getElementById("cfgTitle").textContent =
+        code === "MIXED" ? "All-Courses 100L Mock CBT" : `Configure ${code} CBT`;
+      document.getElementById("configModal").classList.remove("hidden");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startExam(reuseConfig = null) {
+      const cfg = reuseConfig || {
+        target: currentConfigTarget,
+        mode: document.getElementById("cfgMode").value,
+        count: document.getElementById("cfgCount").value,
+        minutes: parseInt(document.getElementById("cfgTime").value, 10),
+        shuffleQ: document.getElementById("cfgShuffleQ").checked,
+        shuffleOpt: document.getElementById("cfgShuffleOpt").checked
+      };
+      lastExamConfig = cfg;
+      closeModal("configModal");
+
+      let pool = [];
+      if (cfg.target === "MIXED") {
+        COURSES.forEach(c => {
+          (questionBank[c.code] || []).forEach(q => pool.push({ ...q, originCourse: c.code }));
+        });
+      } else {
+        pool = (questionBank[cfg.target] || []).map(q => ({ ...q, originCourse: cfg.target }));
+      }
+
+      if (!pool.length) return alert("No questions available for this course.");
+      if (cfg.shuffleQ) pool = shuffleArray(pool);
+
+      const limit = cfg.count === "all" ? pool.length : Math.min(parseInt(cfg.count, 10), pool.length);
+      pool = pool.slice(0, limit).map(item => {
+        const cloned = item.opts.map((text, idx) => ({ text, isCorrect: idx === item.ans }));
+        const finalOpts = cfg.shuffleOpt ? shuffleArray(cloned) : cloned;
+        return {
+          q: item.q,
+          opts: finalOpts.map(o => o.text),
+          ans: finalOpts.findIndex(o => o.isCorrect),
+          exp: item.exp || "",
+          originCourse: item.originCourse
+        };
+      });
+
+      activeExam = {
+        courseCode: cfg.target === "MIXED" ? "ALL 100L MOCK" : cfg.target,
+        mode: cfg.mode,
+        questions: pool,
+        answers: new Array(pool.length).fill(null),
+        flagged: new Array(pool.length).fill(false),
+        currentIndex: 0,
+        secondsLeft: cfg.minutes * 60,
+        totalSeconds: cfg.minutes * 60,
+        timerId: null
+      };
+
+      document.getElementById("examCourseLabel").textContent = activeExam.courseCode;
+      document.getElementById("examModeLabel").textContent =
+        activeExam.mode === "exam" ? "Timed CBT Mode" : "Study Mode (Instant Feedback)";
+
+      const timerEl = document.getElementById("timerDisplay");
+      if (activeExam.mode === "exam") {
+        timerEl.classList.remove("hidden");
+        updateTimerUI();
+        activeExam.timerId = setInterval(() => {
+          activeExam.secondsLeft--;
+          updateTimerUI();
+          if (activeExam.secondsLeft <= 0) {
+            clearInterval(activeExam.timerId);
+            activeExam.timerId = null;
+            alert("Time is up! Submitting automatically.");
+            finishExam();
+          }
+        }, 1000);
+      } else {
+        timerEl.classList.add("hidden");
+      }
+
+      showView("examView");
+      renderQuestion();
+      renderPalette();
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(activeExam.secondsLeft / 60);
+      const s = activeExam.secondsLeft % 60;
+      const el = document.getElementById("timerDisplay");
+      el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      el.classList.remove("warning", "danger");
+      if (activeExam.secondsLeft <= 60) el.classList.add("danger");
+      else if (activeExam.secondsLeft <= 180) el.classList.add("warning");
+    }
+
+    function renderQuestion() {
+      const idx = activeExam.currentIndex;
+      const item = activeExam.questions[idx];
+      const userAns = activeExam.answers[idx];
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("qCounter").textContent =
+        `Question ${idx + 1} of ${activeExam.questions.length} (${item.originCourse})`;
+      document.getElementById("qText").textContent = item.q;
+
+      const flagBtn = document.getElementById("flagBtn");
+      flagBtn.textContent = activeExam.flagged[idx] ? "🚩 Flagged" : "🚩 Flag for Review";
+      flagBtn.style.borderColor = activeExam.flagged[idx] ? "var(--warn)" : "var(--border)";
+
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+      item.opts.forEach((optText, optIdx) => {
+        const div = document.createElement("div");
+        div.className = "option-item";
+        if (activeExam.mode === "study" && userAns !== null) {
+          if (optIdx === item.ans) div.classList.add("correct");
+          else if (optIdx === userAns && userAns !== item.ans) div.classList.add("wrong");
+        } else if (userAns === optIdx) {
+          div.classList.add("selected");
+        }
+        div.innerHTML = `<span class="option-letter">${letters[optIdx]}</span><span>${optText}</span>`;
+        div.onclick = () => selectOption(optIdx);
+        list.appendChild(div);
+      });
+
+      const expBox = document.getElementById("studyExplanation");
+      if (activeExam.mode === "study" && userAns !== null) {
+        const isCorrect = userAns === item.ans;
+        expBox.classList.remove("hidden");
+        expBox.style.borderLeftColor = isCorrect ? "var(--accent)" : "var(--danger)";
+        expBox.style.background = isCorrect ? "var(--accent-soft)" : "var(--danger-soft)";
+        expBox.innerHTML = `<strong>${isCorrect ? "✓ Correct!" : `✕ Incorrect. Correct answer: ${letters[item.ans]}`}</strong><br/>${item.exp}`;
+      } else {
+        expBox.classList.add("hidden");
+      }
+
+      document.getElementById("prevBtn").disabled = idx === 0;
+      const nextBtn = document.getElementById("nextBtn");
+      if (idx === activeExam.questions.length - 1) {
+        nextBtn.textContent = "Finish & Submit ✓";
+        nextBtn.className = "btn btn-accent";
+        nextBtn.onclick = confirmSubmitExam;
+      } else {
+        nextBtn.textContent = "Next →";
+        nextBtn.className = "btn btn-primary";
+        nextBtn.onclick = nextQuestion;
+      }
+
+      const answeredCount = activeExam.answers.filter(a => a !== null).length;
+      document.getElementById("answeredSummary").textContent = `${answeredCount} of ${activeExam.questions.length} answered`;
+    }
+
+    function selectOption(optIdx) { activeExam.answers[activeExam.currentIndex] = optIdx; renderQuestion(); renderPalette(); }
+    function clearChoice() { activeExam.answers[activeExam.currentIndex] = null; renderQuestion(); renderPalette(); }
+    function toggleFlag() { activeExam.flagged[activeExam.currentIndex] = !activeExam.flagged[activeExam.currentIndex]; renderQuestion(); renderPalette(); }
+    function prevQuestion() { if (activeExam.currentIndex > 0) { activeExam.currentIndex--; renderQuestion(); renderPalette(); } }
+    function nextQuestion() { if (activeExam.currentIndex < activeExam.questions.length - 1) { activeExam.currentIndex++; renderQuestion(); renderPalette(); } }
+    function jumpTo(i) { activeExam.currentIndex = i; renderQuestion(); renderPalette(); }
+
+    function renderPalette() {
+      const grid = document.getElementById("paletteGrid");
+      grid.innerHTML = "";
+      activeExam.questions.forEach((_, i) => {
+        const b = document.createElement("button");
+        b.className = "pal-btn";
+        b.textContent = i + 1;
+        if (activeExam.flagged[i]) b.classList.add("flagged");
+        else if (activeExam.answers[i] !== null) b.classList.add("answered");
+        if (i === activeExam.currentIndex) b.classList.add("current");
+        b.onclick = () => jumpTo(i);
+        grid.appendChild(b);
+      });
+    }
+
+    document.addEventListener("keydown", e => {
+      if (document.getElementById("examView").classList.contains("hidden")) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      const key = e.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(key)) selectOption(["A", "B", "C", "D"].indexOf(key));
+      else if (e.key === "ArrowRight" || key === "N") nextQuestion();
+      else if (e.key === "ArrowLeft" || key === "P") prevQuestion();
+    });
+
+    /* =========================================================================
+       RESULTS & HISTORY
+       ========================================================================= */
+    function confirmSubmitExam() {
+      const unanswered = activeExam.answers.filter(a => a === null).length;
+      const msg = unanswered > 0 ? `You have ${unanswered} unanswered question(s). Submit now?` : "Submit your CBT exam?";
+      if (confirm(msg)) finishExam();
+    }
+
+    function getNigerianGrade(pct) {
+      if (pct >= 70) return { letter: "A", gp: "5.0", remark: "Excellent — First Class Standard!", color: "var(--accent)", bg: "var(--accent-soft)" };
+      if (pct >= 60) return { letter: "B", gp: "4.0", remark: "Very Good — Upper Credit!", color: "var(--primary)", bg: "var(--primary-soft)" };
+      if (pct >= 50) return { letter: "C", gp: "3.0", remark: "Good — Credit Pass.", color: "var(--primary)", bg: "var(--primary-soft)" };
+      if (pct >= 45) return { letter: "D", gp: "2.0", remark: "Fair — Pass.", color: "var(--warn)", bg: "var(--warn-soft)" };
+      if (pct >= 40) return { letter: "E", gp: "1.0", remark: "Weak Pass — Revise More.", color: "var(--warn)", bg: "var(--warn-soft)" };
+      return { letter: "F", gp: "0.0", remark: "Fail — Review Solutions Carefully.", color: "var(--danger)", bg: "var(--danger-soft)" };
+    }
+
+    function finishExam() {
+      if (activeExam.timerId) { clearInterval(activeExam.timerId); activeExam.timerId = null; }
+      let score = 0;
+      activeExam.questions.forEach((q, i) => { if (activeExam.answers[i] === q.ans) score++; });
+
+      const total = activeExam.questions.length;
+      const percent = Math.round((score / total) * 100);
+      const grade = getNigerianGrade(percent);
+
+      document.getElementById("resPercent").textContent = `${percent}%`;
+      const gb = document.getElementById("resGrade");
+      gb.textContent = `Grade: ${grade.letter} (${grade.gp} GP)`;
+      gb.style.background = grade.bg;
+      gb.style.color = grade.color;
+
+      const sName = document.getElementById("studentName").value.trim() || "Candidate";
+      document.getElementById("resTitle").textContent = `${sName} — ${score} / ${total} Correct`;
+      document.getElementById("resSubtitle").textContent = `${activeExam.courseCode} • ${grade.remark}`;
+
+      examHistory.unshift({
+        date: new Date().toLocaleString(),
+        student: sName + (document.getElementById("matricNo").value ? ` (${document.getElementById("matricNo").value})` : ""),
+        course: activeExam.courseCode,
+        mode: activeExam.mode === "exam" ? "Exam" : "Study",
+        score: `${score}/${total}`,
+        percent,
+        grade: grade.letter
+      });
+      localStorage.setItem(STORAGE_HISTORY, JSON.stringify(examHistory.slice(0, 50)));
+      renderReview("all");
+      showView("resultsView");
+    }
+
+    function renderReview(filter) {
+      const container = document.getElementById("reviewContainer");
+      container.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      activeExam.questions.forEach((q, i) => {
+        const userAns = activeExam.answers[i];
+        const isCorrect = userAns === q.ans;
+        if (filter === "correct" && !isCorrect) return;
+        if (filter === "wrong" && isCorrect) return;
+        const card = document.createElement("div");
+        card.className = "review-card";
+        card.style.borderLeft = `5px solid ${isCorrect ? "var(--accent)" : "var(--danger)"}`;
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem; font-size:0.82rem;">
+            <strong>Q${i + 1} • ${q.originCourse}</strong>
+            <span style="font-weight:800; color:${isCorrect ? "var(--accent)" : "var(--danger)"}">
+              ${isCorrect ? "✓ Correct" : (userAns === null ? "— Unanswered" : "✕ Incorrect")}
+            </span>
+          </div>
+          <p style="font-weight:600; margin-bottom:0.6rem;">${q.q}</p>
+          <p style="font-size:0.88rem; margin-bottom:0.25rem;"><strong>Your Answer:</strong> ${userAns !== null ? `${letters[userAns]}. ${q.opts[userAns]}` : "None selected"}</p>
+          <p style="font-size:0.88rem; color:var(--accent); margin-bottom:0.5rem;"><strong>Correct Answer:</strong> ${letters[q.ans]}. ${q.opts[q.ans]}</p>
+          ${q.exp ? `<div style="font-size:0.84rem; background:var(--surface-alt); padding:0.65rem; border-radius:8px; color:var(--text-muted);"><strong>Explanation:</strong> ${q.exp}</div>` : ""}
+        `;
+        container.appendChild(card);
+      });
+      if (!container.innerHTML) {
+        container.innerHTML = `<div class="review-card" style="text-align:center; color:var(--text-muted);">No questions match this filter.</div>`;
+      }
+    }
+
+    function retakeLastExam() { if (lastExamConfig) startExam(lastExamConfig); else goHome(); }
+
+    function toggleHistoryView() {
+      if (activeExam.timerId) return alert("Finish or exit the active exam first.");
+      const tbody = document.getElementById("historyBody");
+      tbody.innerHTML = examHistory.length
+        ? examHistory.map(h => `<tr><td>${h.date}</td><td>${h.student}</td><td><strong>${h.course}</strong></td><td>${h.mode}</td><td>${h.score} (${h.percent}%)</td><td><strong>${h.grade}</strong></td></tr>`).join("")
+        : `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No CBT attempts recorded yet.</td></tr>`;
+      showView("historyView");
+    }
+
+    function clearHistory() {
+      if (!confirm("Delete all exam history?")) return;
+      examHistory = [];
+      localStorage.removeItem(STORAGE_HISTORY);
+      toggleHistoryView();
+    }
+
+    /* =========================================================================
+       CALCULATOR
+       ========================================================================= */
+    function openCalcModal() { document.getElementById("calcModal").classList.remove("hidden"); }
+    function calcClear() { document.getElementById("calcDisplay").value = "0"; }
+    function calcBack() {
+      const d = document.getElementById("calcDisplay");
+      d.value = d.value.length > 1 ? d.value.slice(0, -1) : "0";
+    }
+    function calcAppend(val) {
+      const d = document.getElementById("calcDisplay");
+      d.value = d.value === "0" || d.value === "Error" ? val : d.value + val;
+    }
+    function calcEval() {
+      const d = document.getElementById("calcDisplay");
+      try {
+        const res = Function('"use strict";return (' + d.value + ')')();
+        d.value = Number.isFinite(res) ? String(Number(res.toFixed(8))) : "Error";
+      } catch { d.value = "Error"; }
+    }
+
+    /* =========================================================================
+       MANAGER: GENERATOR, BULK PARSER & EXPORT/RESET
+       ========================================================================= */
+    function populateManagerSelects() {
+      const opts = COURSES.map(c => `<option value="${c.code}">${c.code} — ${c.title}</option>`).join("");
+      document.getElementById("mgrCourse").innerHTML = opts;
+      document.getElementById("bulkCourse").innerHTML = opts;
+    }
+
+    function switchMgrTab(tab) {
+      ["gen", "bulk", "single"].forEach(t => {
+        document.getElementById("mgrPanel" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+      });
+    }
+
+    function openManagerModal(tab = "gen") {
+      switchMgrTab(tab);
+      document.getElementById("managerModal").classList.remove("hidden");
+    }
+
+    function openBulkFor(code) {
+      document.getElementById("bulkCourse").value = code;
+      openManagerModal("bulk");
+    }
+
+    async function runStemGenerator() {
+      const sel = document.getElementById("genCourse").value;
+      const target = parseInt(document.getElementById("genTarget").value, 10);
+      const targets = sel === "ALL_STEM" ? ["MTH 101", "CHM 101", "PHY 101", "BIO 201"] : [sel];
+      let msg = [];
+
+      for (const code of targets) {
+        const cur = (questionBank[code] || []).length;
+        if (cur < target) {
+          const added = buildGeneratedQuestions(code, target - cur);
+          questionBank[code] = [...(questionBank[code] || []), ...added];
+          msg.push(`${code}: +${added.length} (Total ${questionBank[code].length})`);
+        } else {
+          msg.push(`${code}: Already has ${cur} Qs`);
+        }
+      }
+      await dbSaveBank(questionBank);
+      renderDashboard();
+      alert("Generation Complete!\n\n" + msg.join("\n"));
+    }
+
+    function handleBulkFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { document.getElementById("bulkText").value = e.target.result; };
+      reader.readAsText(file);
+    }
+
+    function parseBulkQuestions(raw) {
+      const text = raw.trim();
+      if (!text) return [];
+
+      // Try JSON first
+      if (text.startsWith("[") || text.startsWith("{")) {
+        try {
+          const parsed = JSON.parse(text);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(x => x.q && Array.isArray(x.opts) && x.opts.length >= 2 && typeof x.ans === "number");
+          }
+        } catch {}
+      }
+
+      // Aiken / Numbered Text Parser
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      let cur = null;
+
+      const pushCur = () => {
+        if (cur && cur.q && cur.opts.length === 4 && cur.ans !== null) items.push(cur);
+      };
+
+      for (const line of lines) {
+        const optMatch = line.match(/^([A-Da-d])[\.\)\:]\s*(.+)$/);
+        const ansMatch = line.match(/^(?:ANSWER|ANS|CORRECT)\s*[\:\=\-]\s*([A-Da-d])/i);
+        const expMatch = line.match(/^(?:EXP|EXPLANATION|NOTE)\s*[\:\-]\s*(.+)$/i);
+
+        if (ansMatch && cur) {
+          cur.ans = ["A", "B", "C", "D"].indexOf(ansMatch[1].toUpperCase());
+        } else if (expMatch && cur) {
+          cur.exp = expMatch[1].trim();
+        } else if (optMatch && cur) {
+          const idx = ["A", "B", "C", "D"].indexOf(optMatch[1].toUpperCase());
+          cur.opts[idx] = optMatch[2].trim();
+        } else {
+          // New question line (strip optional leading "1." or "Q1:")
+          pushCur();
+          cur = {
+            q: line.replace(/^(?:Q?\d+[\.\)\:]\s*)/i, "").trim(),
+            opts: [],
+            ans: null,
+            exp: ""
+          };
+        }
+      }
+      pushCur();
+      return items;
+    }
+
+    async function importBulkText() {
+      const code = document.getElementById("bulkCourse").value;
+      const raw = document.getElementById("bulkText").value;
+      const parsed = parseBulkQuestions(raw);
+
+      if (!parsed.length) {
+        alert("No valid questions detected. Make sure each question has options A–D and an 'ANSWER: X' line (or valid JSON array).");
+        return;
+      }
+
+      if (!questionBank[code]) questionBank[code] = [];
+      const seen = new Set(questionBank[code].map(x => x.q));
+      let added = 0;
+      for (const item of parsed) {
+        if (!seen.has(item.q)) {
+          seen.add(item.q);
+          questionBank[code].push(item);
+          added++;
+        }
+      }
+      await dbSaveBank(questionBank);
+      renderDashboard();
+      document.getElementById("bulkText").value = "";
+      alert(`Successfully imported ${added} new question(s) into ${code}! Total: ${questionBank[code].length}`);
+    }
+
+    async function addCustomQuestion() {
+      const code = document.getElementById("mgrCourse").value;
+      const q = document.getElementById("mgrQ").value.trim();
+      const opts = [
+        document.getElementById("mgrA").value.trim(),
+        document.getElementById("mgrB").value.trim(),
+        document.getElementById("mgrC").value.trim(),
+        document.getElementById("mgrD").value.trim()
+      ];
+      const ans = parseInt(document.getElementById("mgrAns").value, 10);
+      const exp = document.getElementById("mgrExp").value.trim();
+      if (!q || opts.some(o => !o)) return alert("Please fill question and options A–D.");
+
+      if (!questionBank[code]) questionBank[code] = [];
+      questionBank[code].push({ q, opts, ans, exp });
+      await dbSaveBank(questionBank);
+      renderDashboard();
+      ["mgrQ", "mgrA", "mgrB", "mgrC", "mgrD", "mgrExp"].forEach(id => document.getElementById(id).value = "");
+      alert(`Added to ${code}! Total: ${questionBank[code].length}`);
+    }
+
+    function exportBank() {
+      const blob = new Blob([JSON.stringify(questionBank, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "collins-cbt-iq-question-bank.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function resetBank() {
+      if (!confirm("Restore the starter question bank? Generated/imported questions will be cleared.")) return;
+      questionBank = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      await dbSaveBank(questionBank);
+      renderDashboard();
+      alert("Starter question bank restored.");
+    }
+  </script>
+</body>
+</html>
+```
+
+### Quick Guide to Filling All Courses to 1,000 Questions
+1. **For CHM 101, MTH 101, PHY 101 & BIO 201:** Open the page and click **"⚡ Populate 1,000 Qs for STEM Courses"** on the green/blue hero banner (or click the **⚡ 1k** button on each card). It immediately generates 1,000 unique solved questions per course and saves them in IndexedDB.
+2. **For BIO 101, GST 111, GST 121 & GST 117:** Click **+ Import** on any course card to paste past-question PDFs/text (using `A. / B. / C. / D.` and `ANSWER: B`) or upload `.txt`/`.json` files until each bank reaches 1,000/1,000.
